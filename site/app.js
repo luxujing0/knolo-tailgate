@@ -11,17 +11,26 @@ const pad = i => String(i).padStart(2,'0');
 function option(value,text) { return new Option(text,String(value)); }
 const names = Object.keys(captions);
 for (const [i,key] of names.entries()) $('examples').add(option(key,pad(i+1)+'  /  '+captions[key]));
-let base, route, result, layouts, current, pos, selected, alternatives, limited=true;
+let base, route, result, layouts, current, pos, selected, alternatives, imported;
+const image = Uint8Array.from(atob(archive.image),x=>x.charCodeAt(0));
+let mode = location.hash==='#audit'?'swap':'volume';
+let report;
+let changed = 0;
+function originalRoute(){
+  return base==='custom' ? imported : archive.examples[base];
+}
 function example(key) {
   base=key;
-  load(structuredClone(archive.examples[key]));
+  $('openstatus').textContent='';
+  load(structuredClone(originalRoute()));
 }
 function compareExample() {
   return names.find(key => JSON.stringify(archive.examples[key])===JSON.stringify(route));
 }
 function load(next) {
+  const solved=solve(next);
   route=next;
-  result=solve(route);
+  result=solved;
   layouts=trials(route,result);
   if (layouts[0].ok!==result.ok) throw new Error('Solver disagreement. Check this case manually.');
   selected=compareExample();
@@ -63,7 +72,11 @@ function createTrack(){
   for(const [i,name] of route.stops.entries()){
     const step=layouts[current].events[i];
     const b=document.createElement('button');
-    b.innerHTML='<i>'+(i+1)+'</i><span>'+name+'</span>';
+    const marker=document.createElement('i');
+    marker.textContent=i+1;
+    const caption=document.createElement('span');
+    caption.textContent=name;
+    b.append(marker,caption);
     b.title=name+(step?'':' · unreachable in this layout');
     b.setAttribute('aria-label','Stop '+(i+1)+' '+b.title);
     b.disabled=!step;
@@ -99,7 +112,7 @@ function drawStep() {
     status='PASS';
     ops.push('No pickup or delivery here.');
   }
-  $('scene').innerHTML='<b>'+status+'</b><span>'+ops.join(' ')+'</span>';
+  $('scene').replaceChildren(textNode('b',status),textNode('span',ops.join(' ')));
   Array.from($('track').children).forEach((b,i)=>b.setAttribute('aria-current',String(i===pos)));
 }
 
@@ -142,7 +155,7 @@ function drawDecision(){
 }
 
 function drawChoices() {
-  const original=JSON.stringify(route)===JSON.stringify(archive.examples[base]);
+  const original=JSON.stringify(route)===JSON.stringify(originalRoute());
   const pick=$('changes');
   alternatives=result.ok?[]:singleChanges(route);
   if(selected==='crossing'){
@@ -155,13 +168,13 @@ function drawChoices() {
   }
   pick.hidden=alternatives.length===0;
   $('proposaltext').hidden=pick.hidden;
-  $('apply').textContent=alternatives.length?'Test this change →':selected==='same-drop'?'Compare with Forge ↩':
+  $('apply').textContent=alternatives.length?'Test this change →':selected==='same-drop' && base!=='custom'?'Compare with Forge ↩':
     !original?'Restore original route ↩':'Next route →';
   $('hint').textContent=alternatives.length?'Each option works in at least one layout. These are hypothetical changes only.'
     : result.ok?'Use the stop numbers to replay the trip.':'No single change of delivery stop works. Try changing the manifest below.';
   $('apply').onclick=()=>{
     if(alternatives.length) load(alternatives[Number(pick.value)].route);
-    else if(selected==='same-drop') example('crossing');
+    else if(selected==='same-drop' && base!=='custom') example('crossing');
     else if(!original) example(base);
     else example(names[(names.indexOf(base)+1)%names.length]);
     if (matchMedia('(max-width:900px)').matches) document.querySelector('.intro').scrollIntoView();
@@ -174,7 +187,11 @@ function manifest(){
   route.jobs.forEach((job,i)=>{
     const line=document.createElement('div');
     line.className='row';
-    line.innerHTML='<b><i style="background:'+colors[i]+'"></i>'+job.id+'</b>';
+    const label=textNode('b',job.id);
+    const swatch=document.createElement('i');
+    swatch.style.background=colors[i];
+    label.prepend(swatch);
+    line.append(label);
     for(const key of ['from','to']){
       const select=document.createElement('select');
       select.id=job.id+'-'+key;
@@ -197,59 +214,134 @@ function manifest(){
     rows.append(line);
   });
 }
+function textNode(tag,content) {
+  const node=document.createElement(tag);
+  node.textContent=content;
+  return node;
+}
 function coverage(){
-  const verified=Object.entries(archive.proof).filter(([,v])=>v.verify.ok===true).map(([k])=>k);
-  const a=answer(route,limited?verified.filter(k=>k==='summary'):verified);
-  $('only').setAttribute('aria-pressed',String(limited));
-  $('all').setAttribute('aria-pressed',String(!limited));
+  changed++;
+  $('comparison').textContent='';
+  const checked=inspectReceipts(archive,image,core,assignments(mode));
+  report=handoff(route,archive.pin,checked);
+  const a=report.decision;
+  for(const [key,name] of [['only','volume'],['all','all'],['swap','swap']]){
+    $(key).setAttribute('aria-pressed',String(mode===name));
+  }
+  $('verified').textContent=checked.filter(x=>x.valid).length+' / '+checked.length;
+  $('matched').textContent=checked.filter(x=>x.matched).length+' / '+checked.length;
   let heading,explanation;
   if(a.verdict==='withheld'){
     heading='Clearance withheld';
-    explanation='Peak '+a.peak+' fits in '+a.capacity+' slots. The volume receipt says nothing about blocked doors.';
+    explanation=mode==='volume' && 'peak' in a ?
+      'Peak '+a.peak+' fits in '+a.capacity+' slots. Volume alone says nothing about blocked doors.' :
+      'Missing evidence for '+a.missing.map(r=>tags[r].toLowerCase()).join(' and ')+'. '+
+      (mode==='swap'?'Select All five to put each answer back with its question.':'Check the marked rows.');
   } else if(a.verdict==='blocked'){
     heading='Route blocked';
     explanation=a.reason==='capacity'?'Volume alone rules this out at '+route.stops[a.stop]+'.':
       'The rule set supports a full check. No layout works. See the failing stop in each layout above.';
   } else {
     heading='Feasible under these rules';
-    explanation='The solver also found a complete replay. The five receipts on their own cannot show this.';
+    explanation='The solver found a complete replay. Switch to Swap two to see the decision change while the route stays fixed.';
   }
-  $('coverage').innerHTML='<b>'+heading+'</b>'+explanation;
-  $('replaycmd').textContent='node scripts/replay.mjs '+(selected?'cases/'+selected+'.json':'manifest.json')+(limited?' --volume-only':'');
+  $('coverage').dataset.verdict=a.verdict;
+  $('coverage').replaceChildren(textNode('b',heading),document.createTextNode(explanation));
+  $('routecontext').textContent=(selected?captions[selected]:'Custom route')+' · '+
+    layouts.filter(x=>x.ok).length+' / '+layouts.length+' valid layouts in the simulator';
+  const manifest=selected?'cases/'+selected+'.json':'manifest.json';
+  const flag=mode==='volume'?' --volume-only':mode==='swap'?' --swap':'';
+  $('replaycmd').textContent='node scripts/replay.mjs '+manifest+flag+' > cli-result.json';
+  receipts(checked);
 }
-function receipts(){
+function receipts(checked){
+  const open = new Set([...$('proof').querySelectorAll('details[open]')].map(el=>el.id));
+  $('proof').replaceChildren();
   for(const [role,label] of Object.entries(tags)){
     const ref=archive.proof[role];
+    const row=checked.find(r=>r.role===role);
     const item=document.createElement('details');
     item.id='rule-'+role;
-    item.innerHTML='<summary>'+label+'<span>CLI '+(ref.verify.ok?'✓':'×')+'</span></summary>';
+    item.open=open.has(item.id);
+    item.className=!row?'idle':row.matched?'paired':'wrong';
+    const summary=textNode('summary',label);
+    const status=!row?'Unused':!row.valid?'Failed check':row.matched?'✓ Matched':'↔ '+tags[row.received];
+    summary.append(textNode('span',status));
+    item.append(summary);
     const content=document.createElement('article');
-    for(const [tag,body] of [['code','Query · '+ref.query],['p',ref.text],['h3','knolo receipt verify'],
-      ['pre',JSON.stringify(ref.verify,null,2)],['h3','knolo receipt cite'],['pre',JSON.stringify(ref.cite,null,2)]]){
-      const node=document.createElement(tag);
-      node.textContent=body;
-      content.append(node);
+    if (row && !row.matched) {
+      const reason=row.valid?'Valid receipt, wrong slot. Expected “'+ref.query+'”. Received “'+
+        archive.proof[row.received].query+'”. This role is left out.':'This receipt failed verification and is left out.';
+      content.append(textNode('p',reason));
+    }
+    content.append(textNode('code','Expected query · '+ref.query),textNode('p',ref.text),
+      textNode('h3','Expected object'),textNode('code',ref.objectId));
+    if(row) {
+      const received=archive.proof[row.received];
+      content.append(textNode('h3','Received object'),textNode('code',received.objectId),
+        textNode('h3','Browser check · '+tags[row.received]),
+        textNode('pre',row.valid?JSON.stringify(row.check,null,2):'Verification failed. '+row.problem));
+    }
+    const source=row?archive.proof[row.received]:ref;
+    for(const action of ['verify','cite']){
+      content.append(textNode('h3','Saved CLI · '+tags[row?row.received:role]+' · '+action),
+        textNode('pre',JSON.stringify(source[action],null,2)));
     }
     item.append(content);
     $('proof').append(item);
   }
 }
+function download(name, data) {
+  const file=new Blob([JSON.stringify(data,null,2)+'\n'],{type:'application/json'});
+  const a=document.createElement('a');
+  a.download=name;
+  a.href=URL.createObjectURL(file);
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+}
+function selectFile(button,input,status,limit,apply) {
+  let request=0;
+  $(button).onclick=()=>$(input).click();
+  $(input).onchange=async e=>{
+    const file=e.target.files[0];
+    e.target.value='';
+    if(!file) return;
+    const ticket=++request, currentRoute=changed;
+    $(status).textContent='';
+    try {
+      if(file.size>limit) throw Error('File exceeds '+limit/1024+' KiB.');
+      const data=JSON.parse(await file.text());
+      if(ticket!==request || currentRoute!==changed) return;
+      $(status).textContent=apply(data);
+    } catch(error) {
+      if(ticket!==request || currentRoute!==changed) return;
+      $(status).textContent=error instanceof SyntaxError?'Choose a valid JSON file.':error.message;
+    }
+  };
+}
+selectFile('open','openfile','openstatus',16384,data=>{
+  validate(data);
+  if(!imported) $('examples').add(option('custom','Imported manifest'));
+  imported=data;
+  example('custom');
+  return 'Loaded '+data.jobs.length+' crates and '+data.stops.length+' stops. Reset restores this file.';
+});
+selectFile('compare','reportfile','comparison',131072,data=>{
+  const mismatch=compareReport(report,data);
+  $('comparison').className=mismatch?'mismatch':'agree';
+  return mismatch?'Difference in '+mismatch+'. Check the case, evidence mode and CLI output.':
+    'All five fields agree. The route, release pin, matched sources, volume screen and decision are identical.';
+});
 $('examples').onchange=e=>example(e.target.value);
 $('prev').onclick=()=>go(pos-1);
 $('next').onclick=()=>go(pos+1);
 $('rotate').onclick=()=>choose((current+1)%layouts.length);
 $('first').onclick=()=>choose(0);
-$('only').onclick=()=>{limited=true;coverage();};
-$('all').onclick=()=>{limited=false;coverage();};
+$('only').onclick=()=>{mode='volume';coverage();};
+$('all').onclick=()=>{mode='all';coverage();};
+$('swap').onclick=()=>{mode='swap';coverage();};
 $('depth').onchange=e=>load({...route,depth:Number(e.target.value)});
 $('reset').onclick=()=>example(base);
-$('save').onclick=()=>{
-  const file=new Blob([JSON.stringify(route,null,2)+'\n'],{type:'application/json'});
-  const a=document.createElement('a');
-  a.download='manifest.json';
-  a.href=URL.createObjectURL(file);
-  a.click();
-  setTimeout(()=>URL.revokeObjectURL(a.href),1500);
-};
-receipts();
-example('crossing');
+$('save').onclick=()=>download('manifest.json',route);
+$('report').onclick=()=>download('browser-result.json',report);
+example(location.hash==='#audit'?'same-drop':'crossing');

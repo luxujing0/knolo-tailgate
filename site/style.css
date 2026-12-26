@@ -85,7 +85,7 @@ small,.muted{display:block;color:var(--muted);font-size:13px;line-height:1.45}
 .sectionhead{margin-bottom:25px}
 .sectionhead .eyebrow{color:#537269;margin-bottom:10px}
 .sectionhead h2{font-size:clamp(26px,3vw,37px)}
-.twocol{display:grid;grid-template-columns:1fr 1.65fr;gap:7%}
+.twocol{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.65fr);gap:7%}
 .facts p,.about p{line-height:1.6;color:#41534c}
 .facts label{font-weight:600;padding:20px 0 0}
 .facts label select{min-width:78px}
@@ -94,7 +94,7 @@ small,.muted{display:block;color:var(--muted);font-size:13px;line-height:1.45}
 .cols{color:var(--muted);padding:0 0 9px}
 .row select{width:100%;min-width:0}
 .row span:last-child{text-align:center}
-.row b{display:flex;align-items:center;gap:7px;font:700 15px var(--mono)}
+.row b{display:flex;align-items:center;gap:7px;font:700 15px var(--mono);min-width:0;overflow-wrap:anywhere}
 .row b i{display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid #0002}
 .seg{display:flex;gap:4px;margin-top:20px;padding:4px;background:#e3e7de;border-radius:10px}
 .seg button{flex:1}
@@ -106,7 +106,31 @@ small,.muted{display:block;color:var(--muted);font-size:13px;line-height:1.45}
 #proof details{background:white;border:1px solid var(--line);border-radius:9px;margin-bottom:7px;scroll-margin-top:12px}
 summary{cursor:pointer;font-weight:650}
 #proof summary{padding:15px 17px}
-#proof summary span{float:right;font:12px/22px var(--mono);color:var(--green)}
+#proof summary span{float:right;font:600 13px/22px var(--mono);color:var(--green)}
+#proof details.idle summary span{color:var(--muted);font-weight:400}
+#proof .wrong{background:#fff5ec;border-color:#d99979}
+#proof .wrong summary span,.mismatch,#proof .wrong article p:first-child{color:var(--red)}
+#proof .wrong article p:first-child{margin:0 0 12px;font-weight:600}
+#proof .wrong article code{display:block}
+.tallies,.roster,.actions{display:flex;justify-content:space-between;gap:8px}
+.roster{color:var(--muted);font-size:11px;margin:0 14px 11px}
+.tallies{margin:18px 0 13px;color:var(--muted);font-size:14px}
+.tallies>div{display:grid;gap:2px;flex:1}
+.tallies>div+div{border-left:1px solid var(--line);padding-left:16px}
+.tallies strong{font:700 27px Arial;letter-spacing:-.04em;color:var(--ink)}
+#coverage[data-verdict=withheld]{border-color:#db9e27}
+#coverage[data-verdict=blocked]{border-color:var(--red)}
+#coverage[data-verdict=feasible]{border-color:var(--green)}
+#routecontext,#openstatus{margin-top:10px}
+.filebutton{margin-top:15px}
+.compare{padding:18px 0 0;border-top:1px solid var(--line);margin-top:22px;overflow-wrap:anywhere}
+.compare p,.compare small{margin-top:12px}
+.actions{justify-content:flex-start;flex-wrap:wrap;margin:12px 0}
+.agree{color:var(--green)}
+.track button span{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.maphead h2,#placement,#scene,.decision p{overflow-wrap:anywhere}
+.maphead>div:first-child,.layoutfoot>div:first-child,.twocol>div{min-width:0}
+#audit{scroll-margin-top:24px}
 #proof article{padding:0 17px 12px}
 #proof article p{white-space:pre-line;margin-top:10px;font-size:15px;line-height:1.6}
 #proof article code{font-size:13px;color:#386559;word-break:break-word}
@@ -137,6 +161,9 @@ footer.wrap{margin:46px auto 0;padding:22px 0 36px;color:var(--muted);font-size:
  .facts label{max-width:290px}.sectionhead .muted{display:none}
 }
 @media (max-width:560px){
+ .seg button{font-size:13px;padding:3px}.roster{font-size:10px;margin-inline:6px}
+ #proof summary{min-height:50px}
+ .tallies strong{font-size:24px}.steppers{flex-shrink:0}
  .options{flex-direction:column}.options button{min-height:35px}.chart{padding:16px}
  .rail{height:60px;gap:8px}.brand{font-size:21px;gap:6px}.brand svg{width:29px}
  nav{gap:13px;font-size:13px}nav a:first-child,.wide{display:none}
@@ -150,13 +177,15 @@ footer.wrap{margin:46px auto 0;padding:22px 0 36px;color:var(--muted);font-size:
  .layoutfoot{margin:0 13px;padding:10px 0 14px;gap:6px}.outline{font-size:13px;padding:0 9px}
  #placement{font-size:12px}.inspect{padding:18px 17px}.measures>div+div{padding-left:12px}
  .measures strong{font-size:32px}.decision h2{font-size:24px}.decision p{font-size:15px}
- .row{grid-template-columns:1fr 1.3fr 1.3fr 32px;gap:6px}.row b{font-size:13px;gap:4px}.row b i{width:8px;height:10px}
+ .row{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1.3fr) 32px;gap:6px}.row b{font-size:13px;gap:4px}.row b i{width:8px;height:10px;flex-shrink:0}
  .row select{padding:6px 1px;font-size:14px}.sectionhead h2{font-size:26px}.sectionhead{gap:8px}.sectionhead .outline{font-size:12px}
  #proof summary{padding:14px;font-size:15px}#proof summary span{font-size:11px}
  footer.wrap{display:block;line-height:2}.cols{font-size:10px;letter-spacing:.03em}
 }
 @media (max-width:365px){
  .track button{font-size:10px}.row b i{display:none}.row select{font-size:12px}.row{gap:4px}
+ #proof summary{font-size:14px;padding-inline:9px}.seg button{font-size:12px}
+ .rail .brand svg{width:25px}.plain{padding:0 6px}nav{font-size:12px}
  nav{gap:8px}.brand{font-size:19px}.layoutfoot .eyebrow{letter-spacing:0}.layoutfoot .outline{font-size:12px}
  .track.long button i{width:23px;height:23px}.measures small{font-size:11px}
 }
