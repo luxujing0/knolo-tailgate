@@ -1,0 +1,28 @@
+{
+  "stops": [
+    "Alder",
+    "Birch",
+    "Canal",
+    "Dune",
+    "Elm",
+    "Forge"
+  ],
+  "depth": 3,
+  "jobs": [
+    {
+      "id": "INK",
+      "from": 0,
+      "to": 3
+    },
+    {
+      "id": "FILM",
+      "from": 1,
+      "to": 4
+    },
+    {
+      "id": "PLATE",
+      "from": 2,
+      "to": 4
+    }
+  ]
+}

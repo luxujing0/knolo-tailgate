@@ -1,0 +1,98 @@
+{
+  "screen": {
+    "verdict": "withheld",
+    "peak": 3,
+    "capacity": 6,
+    "missing": [
+      "access",
+      "crossing",
+      "depth",
+      "replay"
+    ]
+  },
+  "decision": {
+    "verdict": "blocked",
+    "peak": 3,
+    "capacity": 6,
+    "conflicts": [
+      [
+        "FILM",
+        "INK"
+      ],
+      [
+        "FILM",
+        "PLATE"
+      ],
+      [
+        "INK",
+        "PLATE"
+      ]
+    ],
+    "ok": false,
+    "reason": "odd-cycle",
+    "cycle": [
+      "INK",
+      "FILM",
+      "PLATE"
+    ]
+  },
+  "manifest": {
+    "stops": [
+      "Alder",
+      "Birch",
+      "Canal",
+      "Dune",
+      "Elm",
+      "Forge"
+    ],
+    "depth": 3,
+    "jobs": [
+      {
+        "id": "INK",
+        "from": 0,
+        "to": 3
+      },
+      {
+        "id": "FILM",
+        "from": 1,
+        "to": 4
+      },
+      {
+        "id": "PLATE",
+        "from": 2,
+        "to": 5
+      }
+    ]
+  },
+  "pin": {
+    "byteSha256": "2e90a71b067089905ac0b66769061ee508a1eaef77f98bfed3f2c5b5bc2f63d0",
+    "stateRoot": "sha256-6f6c8c67033ebd5d62d4759c90b58f28ffd22d730da92da8f8cc8298765de928"
+  },
+  "sources": {
+    "summary": {
+      "receiptId": "qr_baa36cf3419f48139ab16cc3",
+      "bundleSha256": "sha256-0520f22dcb1be83d85c70c99b2a4fe0e0b41760357ae7a416dd67203b498996c",
+      "objectId": "sha256-f46dee619365070049403bebd075caba3d3e9e364916409264d3459b47908760"
+    },
+    "access": {
+      "receiptId": "qr_4d0b4ddf45d44ebbb5f65368",
+      "bundleSha256": "sha256-fc58de41beaf30767b3200836d23868122470308c91b5b765ed304bc1554beef",
+      "objectId": "sha256-5751dce38d60c5b13eaf0804d22df6a04a0c525075d48a2aff6dbc64c5cb258a"
+    },
+    "crossing": {
+      "receiptId": "qr_d89e5890263c491a8801b2c3",
+      "bundleSha256": "sha256-0726ced5a7a17d56ef6541350411f640685e3138fe0aafe8f198e4a1337b84f6",
+      "objectId": "sha256-bbd2243e3b8ee918c6d8d04f33a493c5ba231c3ac8eeda1f56ec338a494af02a"
+    },
+    "depth": {
+      "receiptId": "qr_d8cfa41864b04126a48c6681",
+      "bundleSha256": "sha256-76ff9c6f9c4af951e9818ee38c793c0cff6cd8e96605694de681ac5a9fa4e27b",
+      "objectId": "sha256-daccd5eb4ce99c8f5acc64d86e62ef1345a2c0690e13a96de28cc103e4962e9c"
+    },
+    "replay": {
+      "receiptId": "qr_4de9e5ae88d34b5199c71be8",
+      "bundleSha256": "sha256-ee416c2f55338d85a1aaf980fdc227eaab82bb1d1e724144874d145741307778",
+      "objectId": "sha256-76d215f4c687a7197009b663768bd80bf1aba14ee2b17fa183b31e0b463b0f21"
+    }
+  }
+}

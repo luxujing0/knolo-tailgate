@@ -1,0 +1,883 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Tailgate · A Knolo loading puzzle</title>
+<style>:root{--bg:#f6f5ef;--ink:#1c302c;--muted:#586862;--line:#d7ddd3;--gold:#ffd15c;--green:#00704e;--red:#a03d26;--mono:Consolas,'Courier New',monospace;--display:'Segoe UI',Arial,sans-serif}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.46 var(--display);margin:0;min-width:300px}
+h1,h2,p{margin:0}
+h1,h2,.brand{font-family:Arial,sans-serif;letter-spacing:-.047em;line-height:1.06}
+a{text-decoration:none;color:inherit}
+a:hover{text-decoration:underline}
+button,select{font:inherit;color:inherit;background:none;cursor:pointer;border:0;border-radius:7px}
+button{font-size:14px;font-weight:650;min-height:40px;transition:background .14s}
+button:disabled{cursor:default;opacity:.36}
+select{border:1px solid #c9cfc6;padding:9px 25px 9px 11px;background-color:#fff;min-height:42px;font-size:15px}
+:focus-visible{outline:3px solid #3276ed;outline-offset:3px}
+.wrap{width:min(1160px,91vw);margin:0 auto}
+header{border-bottom:1px solid var(--line)}
+.rail,.brand,nav,.intro,.sectionhead,.layoutfoot,.maphead,.row,.facts label,footer,.inspect>.eyebrow{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.rail{height:74px}
+.brand{font-size:26px;font-weight:800;gap:9px}
+.eyebrow{font:600 12px/1.3 var(--mono);letter-spacing:.088em;text-transform:uppercase}
+.edition{color:var(--muted);border-left:1px solid #c4cbc1;padding:4px 0 4px 20px;margin-right:auto}
+nav{gap:24px;font-size:14px;font-weight:600}
+.plain{border:1px solid #aab5aa;padding:0 15px}
+.plain:hover,.outline:hover{background:#e8ede5}
+.intro{margin:42px 0 28px;align-items:flex-end}
+.kicker{display:flex;align-items:center;gap:9px;color:#497067}
+.kicker i{width:17px;height:10px;background:repeating-linear-gradient(112deg,#497067 0 3px,transparent 3px 6px)}
+h1{font-size:clamp(40px,4.5vw,66px);letter-spacing:-.057em;margin:10px 0}
+.intro p{color:var(--muted);font-size:17px}
+.example{display:grid;gap:7px;min-width:225px;color:var(--muted);margin-bottom:3px}
+.example select{font-weight:600;color:var(--ink);width:100%}
+.bench{display:grid;grid-template-columns:minmax(0,1.96fr) minmax(334px,1fr);gap:22px;align-items:stretch}
+.viewer,.inspect{border:1px solid var(--line);border-radius:17px;background:#fff;overflow:hidden}
+.viewer{display:flex;flex-direction:column}
+.map{display:flex;flex:1;flex-direction:column;justify-content:space-between;position:relative;color:#f4f9f4;padding:23px 28px 16px;
+background-color:#173b34;background-image:linear-gradient(#d6ffea0b 1px, transparent 1px),linear-gradient(90deg,#d6ffea0b 1px,transparent 1px);background-size:24px 24px}
+.maphead{gap:0}
+.maphead h2{font-size:29px;margin-top:4px;letter-spacing:-.035em}
+.maphead .eyebrow{color:#b3d2c6}
+.steppers{display:flex;gap:8px}
+.steppers button{color:#fff;width:40px;border:1px solid #ffffff52;background:#20493f;font:21px Arial}
+.steppers button:enabled:hover{background:#346557}
+#van{margin:5px auto 2px;width:100%;max-width:705px}
+#van svg{display:block;width:100%;height:auto}
+#scene{font-size:15px;font-weight:500;line-height:1.45;min-height:40px;display:flex;align-items:center;gap:10px}
+#scene b{color:var(--gold);font:700 12px var(--mono);letter-spacing:.04em;flex:none}
+#scene span{border-left:1px solid #79a396;padding-left:12px}
+.track{display:flex;gap:0;position:relative;padding:18px 17px 12px}
+.track button{flex:1;z-index:1;position:relative;min-width:0;display:grid;justify-items:center;gap:6px;font:600 14px var(--display);padding:0}
+.track button:before,.track button:after{content:'';position:absolute;top:13px;left:0;width:50%;height:2px;background:#d9e0da;z-index:-1}
+.track button:after{left:50%}
+.track button:first-child:before,.track button:last-child:after{display:none}
+.track button i{border:1px solid #ced7d1;background:white;width:29px;height:29px;border-radius:50%;display:grid;place-items:center;font:600 13px var(--mono);font-style:normal}
+.track button:disabled{opacity:1;color:#757f7a;text-decoration:line-through}
+.track button[aria-current=true] i{background:#173b34;border-color:#173b34;color:#fff;box-shadow:0 0 0 3px #e0f1e6}
+.track button.problem i{background:#fff1e9;color:var(--red);border-color:#dba28e}
+.track button.problem[aria-current=true] i{background:var(--red);border-color:var(--red);color:white;box-shadow:0 0 0 3px #ffe2d8}
+.track button:enabled:hover i{border-color:var(--green);box-shadow:0 0 0 3px #c3dfd4}
+.layoutfoot{margin:4px 24px 0;padding:14px 0 17px;border-top:1px solid #e6e9e4}
+.layoutfoot .eyebrow{color:var(--muted);letter-spacing:.05em}
+#placement{font-size:14px;font-weight:600;margin-top:3px}
+.outline{flex-shrink:0;background:#fff;padding:0 14px;border:1px solid #bfc9c1}
+.inspect{padding:25px 26px 22px;display:flex;flex-direction:column}
+.inspect>.eyebrow{color:var(--muted);gap:6px}
+.tag{font-size:10px;letter-spacing:.05em;background:#eef1e9;padding:5px 7px;border-radius:4px}
+.measures{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:26px 0 23px;border-bottom:1px solid var(--line)}
+.measures>div+div{border-left:1px solid #e0e4de;padding-left:20px}
+.measures span{font-size:15px;color:var(--muted)}
+.measures strong{display:block;font:700 37px Arial;letter-spacing:-.05em;margin:4px 0}
+.measures em{font:400 .62em Arial;color:#73817b;letter-spacing:-.03em}
+#meter{display:flex;gap:3px;margin:12px 0 0;width:90%}
+#meter i{display:block;height:8px;background:#dde4dd;flex:1;border-radius:2px}
+#meter .on{background:#15856a}
+#meter.over .on{background:var(--red)}
+small,.muted{display:block;color:var(--muted);font-size:13px;line-height:1.45}
+.decision{padding:24px 0 22px}
+.decision h2{display:flex;gap:9px;align-items:center;font-size:26px;color:var(--red);letter-spacing:-.04em}
+.decision h2.ok{color:var(--green)}
+.decision p{margin:12px 0;font-size:16px;line-height:1.5}
+.jump{font-weight:650;text-decoration:underline;text-underline-offset:4px;color:#39695e;font-size:14px}
+.proposal{margin-top:auto;display:grid;gap:9px;border-top:1px solid var(--line);padding-top:18px}
+.proposal select{width:100%;font-size:14px}
+.proposal label{color:#4c625a;letter-spacing:.04em}
+.primary{background:var(--gold);min-height:47px;font-size:16px;font-weight:700;box-shadow:inset 0 -2px 0 #a9691733}
+.primary:hover{background:#ffc337}
+.block{margin-top:48px;border-top:1px solid #c9d0c7;padding-top:30px;scroll-margin-top:12px}
+.sectionhead{margin-bottom:25px}
+.sectionhead .eyebrow{color:#537269;margin-bottom:10px}
+.sectionhead h2{font-size:clamp(26px,3vw,37px)}
+.twocol{display:grid;grid-template-columns:1fr 1.65fr;gap:7%}
+.facts p,.about p{line-height:1.6;color:#41534c}
+.facts label{font-weight:600;padding:20px 0 0}
+.facts label select{min-width:78px}
+.facts .quiet{font-size:14px;color:var(--muted);margin-top:20px}
+.row{display:grid;grid-template-columns:1fr 1.25fr 1.25fr 45px;padding:9px 0;gap:12px;border-bottom:1px solid var(--line)}
+.cols{color:var(--muted);padding:0 0 9px}
+.row select{width:100%;min-width:0}
+.row span:last-child{text-align:center}
+.row b{display:flex;align-items:center;gap:7px;font:700 15px var(--mono)}
+.row b i{display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid #0002}
+.seg{display:flex;gap:4px;margin-top:20px;padding:4px;background:#e3e7de;border-radius:10px}
+.seg button{flex:1}
+.seg [aria-pressed=true]{color:#fff;background:#22483e}
+#coverage{margin-top:12px;background:#fff;border-left:4px solid #748f83;padding:14px 16px;font-size:15px}
+#coverage b{display:block;margin-bottom:3px}
+#replaycmd,pre{display:block;margin-top:12px;background:#e9ede5;padding:14px;font:13px/1.5 var(--mono);border-radius:7px;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+#proof,.facts,details{min-width:0}
+#proof details{background:white;border:1px solid var(--line);border-radius:9px;margin-bottom:7px;scroll-margin-top:12px}
+summary{cursor:pointer;font-weight:650}
+#proof summary{padding:15px 17px}
+#proof summary span{float:right;font:12px/22px var(--mono);color:var(--green)}
+#proof article{padding:0 17px 12px}
+#proof article p{white-space:pre-line;margin-top:10px;font-size:15px;line-height:1.6}
+#proof article code{font-size:13px;color:#386559;word-break:break-word}
+#proof h3{font-size:14px;margin:17px 0 4px}
+.options{display:flex;gap:6px;flex-shrink:0}
+.chart{border:1px solid var(--line);border-radius:12px;padding:22px;background:white}
+.chart .eyebrow{margin-bottom:17px;color:var(--muted)}
+.chart div:not([class]){display:flex;align-items:flex-end;justify-content:space-between;gap:10px;font-weight:600;font-size:15px}
+.chart b{font:700 21px var(--mono);color:var(--red)}
+.chart div:nth-child(6) b{color:var(--green)}
+.bar{background:#ebede7;height:8px;border-radius:3px;margin:5px 0 15px}
+.bar i{display:block;height:100%;border-radius:3px;background:#bd563e}
+.chart p{font-size:14px;color:var(--muted)}
+.about .twocol{margin-top:15px}
+footer.wrap{margin:46px auto 0;padding:22px 0 36px;color:var(--muted);font-size:13px;border-top:1px solid var(--line)}
+[hidden]{display:none!important}
+@media (max-width:1100px){
+ .wrap{width:94vw}.bench{gap:15px}.inspect{padding:21px}.map{padding:20px}
+ .track.long button span{font-size:11px}.track.long{padding-inline:5px}
+ .edition{font-size:11px}.twocol{gap:5%}.intro{margin-top:32px}
+}
+@media (max-width:900px){
+ .bench,.twocol{grid-template-columns:1fr;gap:20px}.wrap{width:min(92vw,720px)}
+ .edition{display:none}.brand{margin-right:auto}.intro{align-items:flex-start;flex-direction:column;margin:28px 0 16px}
+ .example{display:flex;align-items:center;gap:12px;width:100%;justify-content:space-between}
+ .measures{padding:18px 0}.decision{padding:18px 0}.map{padding:20px 24px 13px}
+ .block{margin-top:32px;padding-top:22px}.sectionhead{margin-bottom:18px}
+ .facts label{max-width:290px}.sectionhead .muted{display:none}
+}
+@media (max-width:560px){
+ .options{flex-direction:column}.options button{min-height:35px}.chart{padding:16px}
+ .rail{height:60px;gap:8px}.brand{font-size:21px;gap:6px}.brand svg{width:29px}
+ nav{gap:13px;font-size:13px}nav a:first-child,.wide{display:none}
+ .plain{font-size:13px;padding:0 9px;min-height:34px}
+ h1{font-size:clamp(34px,8.5vw,43px)}.intro p{font-size:15px}.example .eyebrow{font-size:11px;letter-spacing:0}
+ .example select{min-width:0;max-width:69%;font-size:14px}.viewer,.inspect{border-radius:13px}
+ .map{padding:16px 14px 11px}.maphead h2{font-size:23px}.eyebrow{font-size:11px}
+ #van{width:104%;margin:8px -2%}#scene{font-size:14px;min-height:44px;gap:8px}#scene span{padding-left:8px}
+ #scene b{font-size:11px}.track{padding:16px 4px 10px}.track button{font-size:11px}.track.long button span{display:none}
+ .track.long button{min-height:32px}.track.long button i{width:25px;height:25px}
+ .layoutfoot{margin:0 13px;padding:10px 0 14px;gap:6px}.outline{font-size:13px;padding:0 9px}
+ #placement{font-size:12px}.inspect{padding:18px 17px}.measures>div+div{padding-left:12px}
+ .measures strong{font-size:32px}.decision h2{font-size:24px}.decision p{font-size:15px}
+ .row{grid-template-columns:1fr 1.3fr 1.3fr 32px;gap:6px}.row b{font-size:13px;gap:4px}.row b i{width:8px;height:10px}
+ .row select{padding:6px 1px;font-size:14px}.sectionhead h2{font-size:26px}.sectionhead{gap:8px}.sectionhead .outline{font-size:12px}
+ #proof summary{padding:14px;font-size:15px}#proof summary span{font-size:11px}
+ footer.wrap{display:block;line-height:2}.cols{font-size:10px;letter-spacing:.03em}
+}
+@media (max-width:365px){
+ .track button{font-size:10px}.row b i{display:none}.row select{font-size:12px}.row{gap:4px}
+ nav{gap:8px}.brand{font-size:19px}.layoutfoot .eyebrow{letter-spacing:0}.layoutfoot .outline{font-size:12px}
+ .track.long button i{width:23px;height:23px}.measures small{font-size:11px}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap rail">
+  <a href="#top" class="brand" aria-label="Tailgate home">
+    <svg viewBox="0 0 40 40" width="37" height="37" aria-hidden="true">
+      <path d="M1 11 20 1l19 10v19L20 40 1 30Z" fill="#173b32"/>
+      <path d="M6 12 20 5l14 7-14 7Z" fill="#ffca54"/>
+      <path d="M6 16 18 22v12L6 28Z" fill="#f8efe0"/>
+      <path d="M22 22 34 16v5l-8 4v3l8-4v4l-12 6Z" fill="#ffca54"/>
+    </svg>Tailgate
+  </a>
+  <span class="eyebrow edition">KNOLO / FIELD TEST 01</span>
+  <nav><a href="#manifest">Manifest</a><a href="#receipts">Receipts</a><button id="save" class="plain">Export<span class="wide"> case</span> ↓</button></nav>
+</div></header>
+<main class="wrap" id="top">
+  <section class="intro">
+    <div>
+      <div class="eyebrow kicker"><i></i> Two-lane loading puzzle</div>
+      <h1 id="title">Half full. Still blocked.</h1>
+      <p id="subtitle">Can each crate reach a rear door at its stop, without moving another one first?</p>
+    </div>
+    <label class="example"><span class="eyebrow">Try a route</span><select id="examples" aria-label="Example route"></select></label>
+  </section>
+  <div class="bench">
+    <section class="viewer" aria-label="Truck and route replay">
+      <div class="map">
+        <div class="maphead"><div><span id="counter" class="eyebrow"></span><h2 id="stopname"></h2></div>
+          <div class="steppers"><button id="prev" aria-label="Previous stop">←</button><button id="next" aria-label="Next stop">→</button></div>
+        </div>
+        <div id="van"></div>
+        <div id="scene" aria-live="polite" aria-atomic="true"></div>
+      </div>
+      <div class="track" id="track" aria-label="Visit a stop"></div>
+      <div class="layoutfoot">
+        <div><span class="eyebrow" id="layout"></span><div id="placement"></div></div>
+        <div class="options"><button id="first" class="outline" hidden>Layout 1</button><button id="rotate" class="outline">Next layout ↻</button></div>
+      </div>
+    </section>
+    <section class="inspect" aria-label="Route decision">
+      <div class="eyebrow">Route check <span class="tag">ALL LAYOUTS</span></div>
+      <div class="measures">
+        <div><span>Peak load</span><strong id="volume"></strong><div id="meter"></div></div>
+        <div><span>Valid layouts</span><strong id="valid"></strong><small>Mirrors counted once</small></div>
+      </div>
+      <div class="decision">
+        <h2 id="verdict"></h2>
+        <p id="why"></p>
+        <a class="jump" id="rulelink" href="#receipts"></a>
+      </div>
+      <div class="proposal">
+        <label class="eyebrow" for="changes" id="proposaltext">What if one drop changes?</label>
+        <select id="changes"></select>
+        <button id="apply" class="primary"></button>
+        <small id="hint"></small>
+      </div>
+    </section>
+  </div>
+  <section class="block" id="manifest">
+    <div class="sectionhead"><div><div class="eyebrow">01 / Experiment</div><h2>Change the manifest</h2></div>
+    <button id="reset" class="outline">Reset route ↺</button></div>
+    <div class="twocol">
+      <div class="facts">
+        <p>Load from the rear. Unload before pickup at every stop. The last crate into a lane must come out first. No shuffling or switching lanes.</p>
+        <label>Slots per lane <select id="depth" aria-label="Lane depth"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+        <p class="quiet">Change a stop to rerun the test. Use <b>Export case</b> to save a manifest for the local verifier.</p>
+      </div>
+      <div><div class="row cols eyebrow"><span>Crate</span><span>Pick up</span><span>Deliver</span><span>Lane</span></div><div id="rows"></div></div>
+    </div>
+  </section>
+  <section class="block" id="receipts">
+    <div class="sectionhead"><div><div class="eyebrow">02 / Knolo evidence</div><h2>What can a receipt tell us?</h2></div>
+    <span class="muted">Recorded CLI results · 5 queries</span></div>
+    <div class="twocol">
+      <div class="facts">
+        <p>A receipt lets you replay a query against a pinned image. The solver checks the route separately. Try making the same decision with fewer rules.</p>
+        <div class="seg" role="group" aria-label="Evidence available"><button id="only" aria-pressed="true">Volume only</button><button id="all" aria-pressed="false">All five rules</button></div>
+        <div id="coverage" role="status"></div>
+        <p class="quiet">The browser uses saved evidence. To repeat the actual MCP read and CLI verification, run this in the repository after installing the pinned tools.</p>
+        <code id="replaycmd"></code>
+      </div>
+      <div id="proof"></div>
+    </div>
+  </section>
+  <section class="block" id="benchmark">
+    <div class="sectionhead"><div><div class="eyebrow">03 / A controlled comparison</div><h2>How often would a shortcut fail?</h2></div></div>
+    <div class="twocol">
+      <div class="facts"><p>We tried every combination of up to five crates on six stops, including repeated trips, at four lane depths. An independent simulator tried the actual moves.</p>
+        <p class="quiet">These counts describe 62,016 synthetic test cases. They do not estimate failure rates in real fleets.</p></div>
+      <div class="chart"><div class="eyebrow">Impossible routes that would get a green light</div>
+        <div><span>Volume alone</span><b>1,161</b></div><div class="bar"><i style="width:100%"></i></div>
+        <div><span>Volume + two-color check</span><b>762</b></div><div class="bar"><i style="width:65.63%"></i></div>
+        <div><span>Full check + replay</span><b>0</b></div><div class="bar"></div>
+        <p>45,656 routes passed the volume check. Only 44,495 could complete every stop.</p></div>
+    </div>
+  </section>
+  <details class="block about">
+    <summary>How the test works and where it stops</summary>
+    <div class="twocol">
+    <p>Whenever two trips interleave strictly, their crates must ride in separate lanes. A loop of an odd number of these constraints cannot fit in two lanes. Otherwise the solver checks the depth of each lane, tries both orientations of each group, then replays every stop. Lane names are interchangeable.</p>
+    <p>A separate simulator tries all lane assignments for the diagram. It loads the farthest deliveries first at each pickup. A third implementation checked the solver on 62,016 exhaustive small cases and 4,096 seeded larger cases. These are fictional tabletop exercises. No customer, clearance, weight, securement or road-safety decision is modeled.</p>
+    </div>
+  </details>
+</main>
+<footer class="wrap"><span>Tailgate · Apache-2.0 · Made with AI</span><span>Local simulation · No network requests</span></footer>
+<noscript>This demonstration needs JavaScript. The repository also contains saved decisions in results/.</noscript>
+<script>
+(() => {
+'use strict';
+const archive = {"examples":{"crossing":{"stops":["Alder","Birch","Canal","Dune","Elm","Forge"],"depth":3,"jobs":[{"id":"INK","from":0,"to":3},{"id":"FILM","from":1,"to":4},{"id":"PLATE","from":2,"to":5}]},"same-drop":{"stops":["Alder","Birch","Canal","Dune","Elm","Forge"],"depth":3,"jobs":[{"id":"INK","from":0,"to":3},{"id":"FILM","from":1,"to":4},{"id":"PLATE","from":2,"to":4}]},"long-loop":{"stops":["Alder","Birch","Canal","Dune","Elm","Forge","Grove","Haven","Isle","Juniper"],"depth":3,"jobs":[{"id":"A","from":0,"to":3},{"id":"B","from":1,"to":8},{"id":"C","from":2,"to":5},{"id":"D","from":4,"to":7},{"id":"E","from":6,"to":9}]},"fan":{"stops":["Alder","Birch","Canal","Dune","Elm","Forge"],"depth":2,"jobs":[{"id":"A","from":0,"to":4},{"id":"B","from":1,"to":5},{"id":"C","from":2,"to":5},{"id":"D","from":3,"to":5}]},"overflow":{"stops":["Alder","Birch","Canal","Dune"],"depth":1,"jobs":[{"id":"BAG","from":0,"to":2},{"id":"MAT","from":0,"to":3},{"id":"CUP","from":1,"to":2}]},"tight":{"stops":["Alder","Birch","Canal","Dune","Elm","Forge"],"depth":2,"jobs":[{"id":"SHEET","from":0,"to":5},{"id":"TUBE","from":0,"to":4},{"id":"CARD","from":1,"to":4},{"id":"BOOK","from":2,"to":3},{"id":"BOX","from":3,"to":4}]},"turnaround":{"stops":["Alder","Birch","Canal","Dune","Elm"],"depth":1,"jobs":[{"id":"EAST","from":0,"to":2},{"id":"WEST","from":1,"to":2},{"id":"NORTH","from":2,"to":3},{"id":"SOUTH","from":2,"to":4}]}},"pin":{"byteSha256":"2e90a71b067089905ac0b66769061ee508a1eaef77f98bfed3f2c5b5bc2f63d0","stateRoot":"sha256-6f6c8c67033ebd5d62d4759c90b58f28ffd22d730da92da8f8cc8298765de928"},"proof":{"access":{"source":"rules/01-access/SKILL.md","objectId":"sha256-5751dce38d60c5b13eaf0804d22df6a04a0c525075d48a2aff6dbc64c5cb258a","query":"rear access","verify":{"ok":true,"version":"knolo-receipt-bundle-v1","type":"openclaw-knolo-query-v1","receiptId":"qr_4d0b4ddf45d44ebbb5f65368","byteSha256":"2e90a71b067089905ac0b66769061ee508a1eaef77f98bfed3f2c5b5bc2f63d0","stateRoot":"sha256-6f6c8c67033ebd5d62d4759c90b58f28ffd22d730da92da8f8cc8298765de928","principal":"box:reader","redactedCaller":true,"integrity":"record-and-replay","decision":"allow"},"cite":{"version":"knolo-verified-answer-v1","bundleSha256":"sha256-fc58de41beaf30767b3200836d23868122470308c91b5b765ed304bc1554beef","pack":{"byteSha256":"2e90a71b067089905ac0b66769061ee508a1eaef77f98bfed3f2c5b5bc2f63d0","stateRoot":"sha256-6f6c8c67033ebd5d62d4759c90b58f28ffd22d730da92da8f8cc8298765de928"}},"text":"REAR ACCESS. Two independent lanes open at the rear. Each crate occupies one position. Load the first crate at the front of its lane. Later crates enter behind it. Only the crate nearest the door can leave. A loaded crate stays in its original lane until its delivery. No temporary removal, aisle transfer, side access or shuffling is permitted.\n\nStops are fixed in route order. Unload every crate due at a stop before loading new ones. If the due crate is buried, the plan fails at that stop. The loading order within a stop is free. The two lanes have the same fixed depth. Use this model for tabletop exercises only. Physical clearance, weight, securement and real-world operating rules are outside its scope."},"crossing":{"source":"rules/02-crossing/SKILL.md","objectId":"sha256-bbd2243e3b8ee918c6d8d04f33a493c5ba231c3ac8eeda1f56ec338a494af02a","query":"strict crossing","verify":{"ok":true,"version":"knolo-receipt-bundle-v1","type":"openclaw-knolo-query-v1","receiptId":"qr_d89e5890263c491a8801b2c3","byteSha256":"2e90a71b067089905ac0b66769061ee508a1eaef77f98bfed3f2c5b5bc2f63d0","stateRoot":"sha256-6f6c8c67033ebd5d62d4759c90b58f28ffd22d730da92da8f8cc8298765de928","principal":"box:reader","redactedCaller":true,"integrity":"record-and-replay","decision":"allow"},"cite":{"version":"knolo-verified-answer-v1","bundleSha256":"sha256-0726ced5a7a17d56ef6541350411f640685e3138fe0aafe8f198e4a1337b84f6","pack":{"byteSha256":"2e90a71b067089905ac0b66769061ee508a1eaef77f98bfed3f2c5b5bc2f63d0","stateRoot":"sha256-6f6c8c67033ebd5d62d4759c90b58f28ffd22d730da92da8f8cc8298765de928"}},"text":"STRICT CROSSING. If a crate enters at a and leaves at b, and another enters at c and leaves at d, the order a \u003c c \u003c b \u003c d forces different lanes. At b the crate for d would still block the door. Exchange the names for the reverse order. A shared endpoint alone never forces different lanes.\n\nJoin each pair that must be separated. If a closed chain contains an odd number of such pairs, two lanes cannot satisfy the chain. Report the crate IDs in cycle order and include the edge from the last ID back to the first. A long chain can fail even when no triangle exists. Without an odd cycle the two-color assignment still needs a per-lane capacity check."},"depth":{"source":"rules/03-depth/SKILL.md","objectId":"sha256-daccd5eb4ce99c8f5acc64d86e62ef1345a2c0690e13a96de28cc103e4962e9c","query":"lane depth overloaded","verify":{"ok":true,"version":"knolo-receipt-bundle-v1","type":"openclaw-knolo-query-v1","receiptId":"qr_d8cfa41864b04126a48c6681","byteSha256":"2e90a71b067089905ac0b66769061ee508a1eaef77f98bfed3f2c5b5bc2f63d0","stateRoot":"sha256-6f6c8c67033ebd5d62d4759c90b58f28ffd22d730da92da8f8cc8298765de928","principal":"box:reader","redactedCaller":true,"integrity":"record-and-replay","decision":"allow"},"cite":{"version":"knolo-verified-answer-v1","bundleSha256":"sha256-76ff9c6f9c4af951e9818ee38c793c0cff6cd8e96605694de681ac5a9fa4e27b","pack":{"byteSha256":"2e90a71b067089905ac0b66769061ee508a1eaef77f98bfed3f2c5b5bc2f63d0","stateRoot":"sha256-6f6c8c67033ebd5d62d4759c90b58f28ffd22d730da92da8f8cc8298765de928"}},"text":"LANE DEPTH. At the end of stop i a crate is on board exactly when pickup \u003c= i \u003c delivery. Count loads after each stop. If either lane exceeds its depth, that assignment fails. Using fewer than twice the depth in total is insufficient to approve a plan.\n\nEvery connected group of forced separations can be flipped as a whole. An isolated crate forms its own group. Try all relative orientations, fixing the first group because the two lanes are interchangeable. On failure report one overloaded lane and the stop for every orientation. A graph with no odd cycle can still leave three crates forced together in a lane that holds two."},"replay":{"source":"rules/04-replay/SKILL.md","objectId":"sha256-76d215f4c687a7197009b663768bd80bf1aba14ee2b17fa183b31e0b463b0f21","query":"plan replay","verify":{"ok":true,"version":"knolo-receipt-bundle-v1","type":"openclaw-knolo-query-v1","receiptId":"qr_4de9e5ae88d34b5199c71be8","byteSha256":"2e90a71b067089905ac0b66769061ee508a1eaef77f98bfed3f2c5b5bc2f63d0","stateRoot":"sha256-6f6c8c67033ebd5d62d4759c90b58f28ffd22d730da92da8f8cc8298765de928","principal":"box:reader","redactedCaller":true,"integrity":"record-and-replay","decision":"allow"},"cite":{"version":"knolo-verified-answer-v1","bundleSha256":"sha256-ee416c2f55338d85a1aaf980fdc227eaab82bb1d1e724144874d145741307778","pack":{"byteSha256":"2e90a71b067089905ac0b66769061ee508a1eaef77f98bfed3f2c5b5bc2f63d0","stateRoot":"sha256-6f6c8c67033ebd5d62d4759c90b58f28ffd22d730da92da8f8cc8298765de928"}},"text":"PLAN REPLAY. At each stop pop all due crates from the rear, then push pickups in descending delivery order. Use ascending crate ID for equal destinations. Write the two lanes front to rear and record each move. The last position is at the door. Both lanes must finish empty.\n\nThis order works for a feasible assignment. If a later pickup inside one lane outlasted an earlier crate still on board, their endpoints would strictly interleave. Equal pickup times are settled by loading later deliveries first. Equal deliveries can leave together. Check the actual moves against the input. Changing a destination creates a different question and requires fresh authorization from the customer."},"summary":{"source":"rules/05-summary/SKILL.md","objectId":"sha256-f46dee619365070049403bebd075caba3d3e9e364916409264d3459b47908760","query":"volume screen","verify":{"ok":true,"version":"knolo-receipt-bundle-v1","type":"openclaw-knolo-query-v1","receiptId":"qr_baa36cf3419f48139ab16cc3","byteSha256":"2e90a71b067089905ac0b66769061ee508a1eaef77f98bfed3f2c5b5bc2f63d0","stateRoot":"sha256-6f6c8c67033ebd5d62d4759c90b58f28ffd22d730da92da8f8cc8298765de928","principal":"box:reader","redactedCaller":true,"integrity":"record-and-replay","decision":"allow"},"cite":{"version":"knolo-verified-answer-v1","bundleSha256":"sha256-0520f22dcb1be83d85c70c99b2a4fe0e0b41760357ae7a416dd67203b498996c","pack":{"byteSha256":"2e90a71b067089905ac0b66769061ee508a1eaef77f98bfed3f2c5b5bc2f63d0","stateRoot":"sha256-6f6c8c67033ebd5d62d4759c90b58f28ffd22d730da92da8f8cc8298765de928"}},"text":"VOLUME SCREEN. Compare the peak number of crates after unloading and loading at each stop with the vehicle's total capacity. When the peak exceeds the total, refuse the itinerary and show the earliest overloaded stop. Otherwise report only that the total capacity test passed.\n\nThis report omits the order of crates and their lane assignments. A valid citation to it cannot establish that a particular crate is reachable. Use all four operating sections and simulate a complete unload before stating that a plan works."}}};
+// Two independent rear-access lanes. No dependency on a solver package or a model.
+function requireFact(ok, reason) {
+  if (!ok) throw new TypeError(reason);
+}
+
+function exactKeys(obj, keys) {
+  return obj && typeof obj === 'object' && !Array.isArray(obj) &&
+    Object.keys(obj).sort().join('|') === keys.join('|') &&
+    Object.keys(obj).length === keys.length && keys.every(k => Object.hasOwn(obj, k));
+}
+
+function validate(route) {
+  requireFact(exactKeys(route, ['depth', 'jobs', 'stops']), 'Expected only depth, jobs and stops.');
+  const { depth, jobs, stops } = route;
+  requireFact(Number.isInteger(depth) && depth >= 1 && depth <= 4, 'Lane depth must be 1 to 4.');
+  requireFact(Array.isArray(stops) && stops.length >= 2 && stops.length <= 12, 'Expected 2 to 12 stops.');
+  const labels = new Set();
+  for (const name of stops) {
+    requireFact(typeof name === 'string' && name === name.trim() &&
+      /^[A-Za-z0-9][A-Za-z0-9 .'-]{0,31}$/.test(name) && !/[\r\n]/.test(name), 'Invalid stop label.');
+    requireFact(!labels.has(name.toLowerCase()), 'Repeated stop label.');
+    labels.add(name.toLowerCase());
+  }
+  requireFact(Array.isArray(jobs) && jobs.length <= 8, 'Expected at most eight jobs.');
+  const ids = new Set();
+  for (const job of jobs) {
+    requireFact(exactKeys(job, ['from', 'id', 'to']), 'Each job needs only id, from and to.');
+    const { id, from, to } = job;
+    requireFact(typeof id === 'string' && /^[A-Z][A-Z0-9_-]{0,11}$/.test(id) &&
+      !/[\r\n]/.test(id) && !ids.has(id), 'Invalid or repeated job ID.');
+    ids.add(id);
+    requireFact(Number.isInteger(from) && Number.isInteger(to) &&
+      from >= 0 && from < to && to < stops.length, 'Pickup and delivery must follow the stop list.');
+  }
+}
+
+function byId(a, b) { return a.id === b.id ? 0 : a.id < b.id ? -1 : 1; }
+
+function crosses(a, b) {
+  return a.from < b.from && b.from < a.to && a.to < b.to;
+}
+
+function oddLoop(left, right, parent) {
+  const ancestors = start => {
+    const path = [];
+    for (let v = start; v !== -1; v = parent[v]) path.push(v);
+    return path;
+  };
+  const a = ancestors(left);
+  const b = ancestors(right);
+  while (a.length > 1 && b.length > 1 && a.at(-2) === b.at(-2)) {
+    a.pop();
+    b.pop();
+  }
+  return a.concat(b.slice(0, -1).reverse());
+}
+
+// Each component can be turned over as a unit. Neighbors must use different lanes.
+function color(edges) {
+  const side = edges.map(() => -1);
+  const parent = edges.map(() => -1);
+  const component = edges.map(() => -1);
+  let count = 0;
+  for (let root = 0; root < edges.length; root++) {
+    if (side[root] !== -1) continue;
+    side[root] = 0;
+    component[root] = count;
+    const queue = [root];
+    for (const u of queue) {
+      for (const v of edges[u]) {
+        if (side[v] === side[u]) return { cycle: oddLoop(u, v, parent) };
+        if (side[v] !== -1) continue;
+        side[v] = 1 - side[u];
+        parent[v] = u;
+        component[v] = count;
+        queue.push(v);
+      }
+    }
+    count++;
+  }
+  return { side, component, count };
+}
+
+function replay(stops, jobs, lane) {
+  const stacks = [[], []];
+  const history = [];
+  for (let stop = 0; stop < stops.length; stop++) {
+    const drop = [];
+    const pick = [];
+    for (const stack of stacks) {
+      while (stack.length && stack.at(-1).to === stop) drop.push(stack.pop().id);
+      if (stack.some(x => x.to <= stop)) throw new Error('Replay blocked a due item.');
+    }
+    const arrivals = jobs.filter(j => j.from === stop)
+      .sort((a, b) => b.to - a.to || byId(a, b));
+    for (const item of arrivals) {
+      stacks[lane[jobs.indexOf(item)]].push(item);
+      pick.push(item.id);
+    }
+    history.push({ stop, drop, pick, lanes: stacks.map(s => s.map(x => x.id)) });
+  }
+  return history;
+}
+
+function solve(route) {
+  validate(route);
+  const { depth, stops } = route;
+  const jobs = [...route.jobs].sort(byId);
+  const ids = jobs.map(j => j.id);
+  const edges = jobs.map(() => []);
+  const conflicts = [];
+  for (let a = 0; a < jobs.length; a++) {
+    for (let b = a + 1; b < jobs.length; b++) {
+      if (!crosses(jobs[a], jobs[b]) && !crosses(jobs[b], jobs[a])) continue;
+      conflicts.push([ids[a], ids[b]]);
+      edges[a].push(b);
+      edges[b].push(a);
+    }
+  }
+  const loads = stops.map((_, i) => jobs.flatMap((j, k) => j.from <= i && i < j.to ? [k] : []));
+  const peak = Math.max(...loads.map(row => row.length));
+  const facts = { peak, capacity: depth * 2, conflicts };
+  const overflow = loads.findIndex(row => row.length > depth * 2);
+  if (overflow >= 0) return { ...facts, ok: false, reason: 'capacity', stop: overflow,
+    onboard: loads[overflow].map(k => ids[k]) };
+  const coloring = color(edges);
+  if (coloring.cycle) return { ...facts, ok: false, reason: 'odd-cycle',
+    cycle: coloring.cycle.map(i => ids[i]) };
+
+  const { count, component, side } = coloring;
+  const failures = [];
+  // The lanes are identical. Fix the first component and enumerate every other orientation.
+  const options = 2 ** Math.max(0, count - 1);
+  for (let turn = 0; turn < options; turn++) {
+    const lane = side.map((s, i) => s ^ (((turn * 2) >> component[i]) & 1));
+    const blocked = loads.findIndex(row => {
+      const right = row.filter(k => lane[k] === 1).length;
+      return right > depth || row.length - right > depth;
+    });
+    if (blocked < 0) {
+      return { ...facts, ok: true, examined: turn + 1, history: replay(stops, jobs, lane) };
+    }
+    const right = loads[blocked].filter(k => lane[k] === 1);
+    const left = loads[blocked].filter(k => lane[k] === 0);
+    failures.push({ turn, stop: blocked, lane: right.length > depth ? 1 : 0,
+      blockedBy: (right.length > depth ? right : left).map(k => ids[k]) });
+  }
+  return { ...facts, ok: false, reason: 'lane-depth', failures };
+}
+
+
+// Role binding is an application decision. A valid Knolo receipt alone carries no role.
+const required = ['access', 'crossing', 'depth', 'replay'];
+
+function matchRule(role, expected, receipt) {
+  const hits = receipt.queryResult.hits;
+  const returned = receipt.returned;
+  if (receipt.query !== expected.query || receipt.hitCount !== 1 ||
+      hits.length !== 1 || hits[0].kind !== 'chunk' || hits[0].objectId !== expected.objectId ||
+      returned.length !== 1 || returned[0].objectId !== expected.objectId) {
+    throw new Error('Receipt does not cover ' + role + '.');
+  }
+}
+
+// Supply only roles already checked against the trusted release map and image.
+function answer(route, roles) {
+  validate(route);
+  const covered = new Set(roles);
+  const missing = required.filter(role => !covered.has(role));
+  if (missing.length) {
+    if (!covered.has('summary')) return {verdict:'withheld', missing};
+    const loads = route.stops.map((_, i) => route.jobs.filter(j => j.from <= i && i < j.to).length);
+    const peak = Math.max(...loads);
+    const capacity = route.depth * 2;
+    const stop = loads.findIndex(n => n > capacity);
+    return stop < 0 ? {verdict:'withheld', peak, capacity, missing} :
+      {verdict:'blocked', reason:'capacity', stop, peak, capacity};
+  }
+  const result = solve(route);
+  return {verdict:result.ok ? 'feasible' : 'blocked', ...result};
+}
+
+
+// For teaching, try every lane assignment directly. Within a pickup batch, a
+// later delivery goes in first. This order loses no feasible solution.
+function attempt({depth, stops, jobs}, mask) {
+  const lanes = [[], []];
+  const events = [];
+  const assignment = jobs.map((_,i) => (mask >> i) & 1);
+  for (let i=0; i<stops.length; i++) {
+    const drop = [];
+    const pick = [];
+    const save = problem => events.push({stop:i,drop,pick,
+      lanes:lanes.map(s => s.map(job => job.id)),problem});
+    for (const [n, lane] of lanes.entries()) {
+      while (lane.length && lane.at(-1).to === i) drop.push(lane.pop().id);
+      const buried = lane.findLast(job => job.to === i);
+      if (buried) {
+        save({kind:'blocked',lane:n,id:buried.id,by:lane.at(-1).id});
+        return {assignment, events, ok:false};
+      }
+    }
+    const arrivals = jobs.filter(job => job.from === i)
+      .sort((a,b) => b.to-a.to || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+    for (const job of arrivals) {
+      const n = assignment[jobs.indexOf(job)];
+      if (lanes[n].length === depth) {
+        save({kind:'full',lane:n,id:job.id});
+        return {assignment,events,ok:false};
+      }
+      lanes[n].push(job);
+      pick.push(job.id);
+    }
+    save(null);
+  }
+  return {assignment, events, ok:true};
+}
+
+function trials(route, witness) {
+  validate(route);
+  const attempts = [];
+  // Keep the first crate in lane A to remove mirror images.
+  for (let mask=0; mask<(1 << route.jobs.length); mask+=2) attempts.push(attempt(route,mask));
+  // A failed layout is only an illustration. Prefer one matching the global
+  // obstruction, then a trial that completes the longest prefix.
+  const illustrates = row => {
+    const last = row.events.at(-1);
+    if (!last.problem || last.problem.kind !== 'full') return false;
+    if (witness?.reason === 'capacity') return last.stop === witness.stop;
+    if (witness?.reason !== 'lane-depth') return false;
+    const {stop,blockedBy} = witness.failures[0];
+    const ids = [...last.lanes[last.problem.lane],last.problem.id];
+    return last.stop === stop && ids.every(id => blockedBy.includes(id));
+  };
+  return attempts.sort((a,b) => Number(b.ok)-Number(a.ok) ||
+    Number(illustrates(b))-Number(illustrates(a)) || b.events.length-a.events.length);
+}
+
+function singleChanges(route) {
+  validate(route);
+  const changes = [];
+  for (const [idx, job] of route.jobs.entries()) {
+    for (let to=job.from+1; to<route.stops.length; to++) {
+      if (to === job.to) continue;
+      const jobs = route.jobs.map((j,i) => i === idx ? {...j,to} : j);
+      const candidate = {...route,jobs};
+      // First feasible placement suffices for a hypothetical alternative.
+      for (let mask=0; mask<(1 << jobs.length); mask+=2) {
+        if (attempt(candidate,mask).ok) {
+          changes.push({id:job.id,from:job.to,to,delta:Math.abs(job.to-to),route:candidate});
+          break;
+        }
+      }
+    }
+  }
+  return changes.sort((a,b) => a.delta-b.delta);
+}
+
+// Original overhead diagram. Coordinates scale with the lane depth.
+const colors = ['#7dded1','#ffd15c','#ff987e','#bdb4ff','#b7d975','#edb5d3','#a8ceff','#f0e3b5'];
+function drawVan(route, step) {
+  const {depth,jobs} = route;
+  const {problem,lanes} = step;
+  const shape = [];
+  const push = s => shape.push(s);
+  const text = (x,y,label,size=15,fill='#182f2d',extra='') =>
+    push('<text x="'+x+'" y="'+y+'" fill="'+fill+'" font-size="'+size+'" '+extra+'>'+label+'</text>');
+  function rect(x,y,w,h,r,fill,stroke='none',extra='') {
+    push('<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+
+      '" fill="'+fill+'" stroke="'+stroke+'" '+extra+'/>');
+  }
+  const path = (d,fill,stroke='none',extra='') =>
+    push('<path d="'+d+'" fill="'+fill+'" stroke="'+stroke+'" '+extra+'/>');
+  const names = lanes.map((l,n) => 'Lane '+(n?'B':'A')+', front to rear: '+(l.join(', ')||'empty')).join('. ');
+  push('<svg viewBox="0 0 730 278" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+names+
+    '" font-family="Consolas, monospace" text-anchor="middle" font-weight="bold">');
+  push('<defs><pattern id="stripe" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="6" height="12" fill="#f7bf4e"/></pattern></defs>');
+  rect(28,45,636,211,25,'#081d1966');
+  for (const x of [69,532]) for (const y of [24,226]) {
+    rect(x,y,77,29,9,'#0b201d','#071d1a','stroke-width="3"');
+    for(let i=0;i<7;i++) rect(x+8+9*i,y+3,3,23,1,'#243c38');
+  }
+  path('M169 44H79 Q27 47 22 80V198Q27 231 79 234H169Z','#e3e9d8','#0c2923','stroke-width="4"');
+  path('M70 59 Q30 59 31 104V174Q30 219 70 219L54 192V86Z','#cad5c5');
+  path('M96 60 Q61 68 62 106V172Q61 210 96 218L119 201V77Z','#2a5049','#12342e','stroke-width="3"');
+  path('M94 67Q67 73 68 107V166L85 128Z','#457067');
+  for(const flip of [false,true]) {
+    push('<g'+(flip?' transform="translate(0 278) scale(1 -1)"':'')+'>');
+    path('M104 53H157V68H120Z','#2a5049','#15352f','stroke-width="2"');
+    path('M112 46L116 29 125 25 131 26 121 47Z','#112d28');
+    rect(112,14,26,15,6,'#dfe7d3','#112d28','stroke-width="3"');
+    rect(23,71,11,29,4,'#ffe180','#173b34','stroke-width="2"');
+    rect(150,79,5,25,2,'#9cb0a1');
+    push('</g>');
+  }
+  rect(127,77,16,124,8,'#d2dcce');
+  rect(164,32,502,214,7,'#e6ecda','#0d2822','stroke-width="4"');
+  rect(174,42,480,194,3,'#33544c');
+  rect(173,135,485,8,2,'#d7e1ce');
+  for (const y of [45,147]) {
+    rect(176,y,470,86,3,'#284b43');
+    rect(648,y,9,86,1,'url(#stripe)');
+    rect(661,y,7,18,2,'#f58366','#142f2a');
+    rect(661,y+68,7,18,2,'#f58366','#142f2a');
+    path('M679 '+(y+43)+'h33m-11 -11 11 11 -11 11','none','#bbd4c7','stroke-width="4" stroke-linecap="round" stroke-linejoin="round"');
+  }
+  text(691,21,'REAR',14,'#c2dbce','letter-spacing="2"');
+  const width = 427 / depth;
+  for(const [n, lane] of lanes.entries()){
+    const y = n?151:49;
+    text(195,y+46,n?'B':'A',20,'#d0e2d8');
+    for(let ix=0;ix<depth;ix++){
+      const x = 212+ix*width;
+      const w = width-6;
+      const mid = x+w/2;
+      const id = lane[ix];
+      if (!id) {
+        rect(x,y,w,78,5,'none','#608277','stroke-width="2" stroke-dasharray="6 5"');
+        text(mid,y+45,'+',21,'#6c9387');
+        continue;
+      }
+      const j = jobs.findIndex(item => item.id===id);
+      const due = problem && problem.kind==='blocked' && problem.id===id;
+      const block = problem && problem.by===id;
+      rect(x,y+3,w,77,6,'#0d2b29');
+      rect(x,y,w,76,6,colors[j],due?'#fff8d8':'#183f38',due?'stroke-width="4"':'');
+      rect(x+6,y+6,w-12,64,3,'none','#122e2a42','stroke-width="1.5"');
+      for(const b of [x+12,x+w-16]) rect(b,y+2,4,72,0,'#16342c23');
+      const label = block ? 'BLOCKS' : due ? 'DUE' : 'STOP '+(jobs[j].to+1);
+      text(mid,y+36,id,Math.min(23,Math.floor((w-32)/(0.63*id.length))));
+      text(mid,y+55,label,14,'#243932','letter-spacing="1"');
+      if (due) {
+        path('M'+(x+w-5)+' '+(y+39)+'h9','none','#ffffff','stroke-width="3"');
+      }
+      if (block) {
+        push('<circle cx="'+(x+1)+'" cy="'+(y+39)+'" r="11" fill="#a03d26" stroke="#fff1d4" stroke-width="2"/>');
+        text(x+1,y+46,'×',21,'#fff');
+      }
+    }
+  }
+  push('</svg>');
+  return shape.join('');
+}
+
+const $ = id => document.getElementById(id);
+const captions = {
+  crossing:'Three crossing trips', 'same-drop':'One earlier drop', 'long-loop':'A five-crate loop',
+  fan:'One lane too full', overflow:'Too many crates', tight:'A tight fit', turnaround:'Unload, then load'
+};
+const titles = {crossing:'Half full. Still blocked.', 'same-drop':'Same load. Clear doors.',
+  'long-loop':'Five trips. One loop.', fan:'One lane runs out of room.',
+  overflow:'Three crates. Two slots.', tight:'A fit down to the last slot.', turnaround:'One stop, four moves.'};
+const tags = {summary:'Volume screen', access:'Rear access', crossing:'Crossing trips',depth:'Lane depth',replay:'Plan replay'};
+const pad = i => String(i).padStart(2,'0');
+function option(value,text) { return new Option(text,String(value)); }
+const names = Object.keys(captions);
+for (const [i,key] of names.entries()) $('examples').add(option(key,pad(i+1)+'  /  '+captions[key]));
+let base, route, result, layouts, current, pos, selected, alternatives, limited=true;
+function example(key) {
+  base=key;
+  load(structuredClone(archive.examples[key]));
+}
+function compareExample() {
+  return names.find(key => JSON.stringify(archive.examples[key])===JSON.stringify(route));
+}
+function load(next) {
+  route=next;
+  result=solve(route);
+  layouts=trials(route,result);
+  if (layouts[0].ok!==result.ok) throw new Error('Solver disagreement. Check this case manually.');
+  selected=compareExample();
+  if (selected) {
+    $('examples').value=selected;
+  } else {
+    $('examples').value=base;
+  }
+  $('title').textContent=titles[selected] || (result.ok?'The route works.':'The route is blocked.');
+  $('subtitle').textContent=selected==='same-drop'
+    ? 'PLATE and FILM now both leave at Elm. PLATE comes off first.'
+    : 'Can each crate reach a rear door at its stop, without moving another one first?';
+  drawDecision();
+  drawChoices();
+  choose(0);
+  coverage();
+}
+
+function choose(index) {
+  current=index;
+  const events = layouts[index].events;
+  // On success, start at the first peak. On failure, show exactly where it stops.
+  pos=layouts[index].ok ? events.findIndex(s => s.lanes.flat().length===result.peak) : events.length-1;
+  $('layout').textContent='Layout '+(current+1)+' / '+layouts.length+'  ·  '+(layouts[current].ok?'Completes':'Fails');
+  const split = [0,1].map(n => (n?'B':'A')+'  '+(route.jobs
+    .filter((_,i) => layouts[current].assignment[i]===n).map(j=>j.id).join(' + ')||'—'));
+  $('placement').textContent=split.join('    /    ');
+  $('rotate').disabled=layouts.length===1;
+  $('first').hidden=index===0;
+  createTrack();
+  drawStep();
+  manifest();
+}
+
+function createTrack(){
+  const holder=$('track');
+  holder.replaceChildren();
+  holder.classList.toggle('long',route.stops.length>7);
+  for(const [i,name] of route.stops.entries()){
+    const step=layouts[current].events[i];
+    const b=document.createElement('button');
+    b.innerHTML='<i>'+(i+1)+'</i><span>'+name+'</span>';
+    b.title=name+(step?'':' · unreachable in this layout');
+    b.setAttribute('aria-label','Stop '+(i+1)+' '+b.title);
+    b.disabled=!step;
+    b.classList.toggle('problem',Boolean(step?.problem));
+    b.onclick=()=>go(i);
+    holder.append(b);
+  }
+}
+function go(i) {
+  if (!layouts[current].events[i]) return;
+  pos=i;
+  drawStep();
+}
+function drawStep() {
+  const plan=layouts[current], step=plan.events[pos], p=step.problem;
+  $('counter').textContent='Stop '+pad(pos+1)+' / '+pad(route.stops.length);
+  $('stopname').textContent=route.stops[pos];
+  $('prev').disabled=pos===0;
+  $('next').disabled=pos===plan.events.length-1;
+  $('van').innerHTML=drawVan(route,step);
+  const ops=[];
+  if(step.drop.length) ops.push('Unload '+step.drop.join(', ')+'.');
+  if(step.pick.length) ops.push('Load '+step.pick.join(', ')+'.');
+  let status='MOVE';
+  if(p) {
+    status='STOP';
+    ops.push(p.kind==='full' ? 'No slot for '+p.id+' in lane '+(p.lane?'B':'A')+'.'
+      : p.id+' is due. '+p.by+' is in the way until '+route.stops[route.jobs.find(j=>j.id===p.by).to]+'.');
+  } else if(pos===route.stops.length-1) {
+    status='DONE';
+    ops.push('Both lanes are empty.');
+  } else if(!ops.length) {
+    status='PASS';
+    ops.push('No pickup or delivery here.');
+  }
+  $('scene').innerHTML='<b>'+status+'</b><span>'+ops.join(' ')+'</span>';
+  Array.from($('track').children).forEach((b,i)=>b.setAttribute('aria-current',String(i===pos)));
+}
+
+function drawDecision(){
+  const n=layouts.filter(row=>row.ok).length;
+  $('volume').innerHTML=result.peak+' <em>/ '+result.capacity+'</em>';
+  $('valid').innerHTML=n+' <em>/ '+layouts.length+'</em>';
+  $('meter').replaceChildren();
+  $('meter').classList.toggle('over',result.peak>result.capacity);
+  for(let i=0;i<result.capacity;i++){
+    const bar=document.createElement('i');
+    if(i<result.peak) bar.className='on';
+    $('meter').append(bar);
+  }
+  const labels={'odd-cycle':'Door conflict','lane-depth':'Lane overload',capacity:'Over capacity'};
+  $('verdict').className=result.ok?'ok':'';
+  $('verdict').textContent=result.ok?'✓  Route feasible':'×  '+labels[result.reason];
+  let why,role;
+  if(result.ok){
+    role='replay';
+    why=selected==='same-drop'?'In layout 1, INK rides alone. FILM goes in first in lane B. At Elm, PLATE comes out before FILM. Both are due there.'
+      : selected==='turnaround'?'Unload EAST and WEST at Canal. Both slots are free for NORTH and SOUTH before the van moves again.'
+      : 'At least one layout clears every delivery in order. Layout 1 shows a complete trip. Step through it to see each move.';
+  } else if(result.reason==='odd-cycle'){
+    role='crossing';
+    why=selected==='crossing'?'Every pair needs separate lanes. Put PLATE with FILM and it blocks FILM at Elm. Put it with INK and it blocks INK at Dune.'
+      : 'Each neighbor in this loop needs a different lane: '+[...result.cycle,result.cycle[0]].join(' → ')+'. An odd loop cannot alternate between two lanes.';
+  } else if(result.reason==='capacity'){
+    role='summary';
+    why='At '+route.stops[result.stop]+', '+result.onboard.join(', ')+' must all be on board. The two lanes hold only '+result.capacity+' crates in total.';
+  } else {
+    role='depth';
+    const fail=result.failures[0];
+    why='Every layout that separates crossing trips runs out of space in one lane. At '+route.stops[fail.stop]+', a lane needs '+fail.blockedBy.join(', ')+' but holds only '+route.depth+'.';
+  }
+  $('why').textContent=why;
+  $('rulelink').textContent='Read the rule · '+tags[role]+' ↘';
+  $('rulelink').href='#rule-'+role;
+  $('rulelink').onclick=()=>{ $('rule-'+role).open=true; };
+}
+
+function drawChoices() {
+  const original=JSON.stringify(route)===JSON.stringify(archive.examples[base]);
+  const pick=$('changes');
+  alternatives=result.ok?[]:singleChanges(route);
+  if(selected==='crossing'){
+    const best=alternatives.findIndex(h=>h.id==='PLATE' && h.to===4);
+    if(best>0) alternatives.unshift(...alternatives.splice(best,1));
+  }
+  pick.replaceChildren();
+  for(const [i,h] of alternatives.entries()){
+    pick.add(option(i,h.id+'  ·  '+route.stops[h.from]+' → '+route.stops[h.to]));
+  }
+  pick.hidden=alternatives.length===0;
+  $('proposaltext').hidden=pick.hidden;
+  $('apply').textContent=alternatives.length?'Test this change →':selected==='same-drop'?'Compare with Forge ↩':
+    !original?'Restore original route ↩':'Next route →';
+  $('hint').textContent=alternatives.length?'Each option works in at least one layout. These are hypothetical changes only.'
+    : result.ok?'Use the stop numbers to replay the trip.':'No single change of delivery stop works. Try changing the manifest below.';
+  $('apply').onclick=()=>{
+    if(alternatives.length) load(alternatives[Number(pick.value)].route);
+    else if(selected==='same-drop') example('crossing');
+    else if(!original) example(base);
+    else example(names[(names.indexOf(base)+1)%names.length]);
+    if (matchMedia('(max-width:900px)').matches) document.querySelector('.intro').scrollIntoView();
+  };
+}
+function manifest(){
+  $('depth').value=route.depth;
+  const rows=$('rows');
+  rows.replaceChildren();
+  route.jobs.forEach((job,i)=>{
+    const line=document.createElement('div');
+    line.className='row';
+    line.innerHTML='<b><i style="background:'+colors[i]+'"></i>'+job.id+'</b>';
+    for(const key of ['from','to']){
+      const select=document.createElement('select');
+      select.id=job.id+'-'+key;
+      select.setAttribute('aria-label',job.id+(key==='from'?' pickup':' delivery'));
+      for(const [j,name] of route.stops.entries()){
+        if(key==='from'?j<job.to:j>job.from) select.add(option(j,name));
+      }
+      select.value=job[key];
+      select.onchange=()=>{
+        const changed=structuredClone(route);
+        changed.jobs[i][key]=Number(select.value);
+        load(changed);
+        $(select.id).focus({preventScroll:true});
+      };
+      line.append(select);
+    }
+    const lane=document.createElement('span');
+    lane.textContent=layouts[current].assignment[i]?'B':'A';
+    line.append(lane);
+    rows.append(line);
+  });
+}
+function coverage(){
+  const verified=Object.entries(archive.proof).filter(([,v])=>v.verify.ok===true).map(([k])=>k);
+  const a=answer(route,limited?verified.filter(k=>k==='summary'):verified);
+  $('only').setAttribute('aria-pressed',String(limited));
+  $('all').setAttribute('aria-pressed',String(!limited));
+  let heading,explanation;
+  if(a.verdict==='withheld'){
+    heading='Clearance withheld';
+    explanation='Peak '+a.peak+' fits in '+a.capacity+' slots. The volume receipt says nothing about blocked doors.';
+  } else if(a.verdict==='blocked'){
+    heading='Route blocked';
+    explanation=a.reason==='capacity'?'Volume alone rules this out at '+route.stops[a.stop]+'.':
+      'The rule set supports a full check. No layout works. See the failing stop in each layout above.';
+  } else {
+    heading='Feasible under these rules';
+    explanation='The solver also found a complete replay. The five receipts on their own cannot show this.';
+  }
+  $('coverage').innerHTML='<b>'+heading+'</b>'+explanation;
+  $('replaycmd').textContent='node scripts/replay.mjs '+(selected?'cases/'+selected+'.json':'manifest.json')+(limited?' --volume-only':'');
+}
+function receipts(){
+  for(const [role,label] of Object.entries(tags)){
+    const ref=archive.proof[role];
+    const item=document.createElement('details');
+    item.id='rule-'+role;
+    item.innerHTML='<summary>'+label+'<span>CLI '+(ref.verify.ok?'✓':'×')+'</span></summary>';
+    const content=document.createElement('article');
+    for(const [tag,body] of [['code','Query · '+ref.query],['p',ref.text],['h3','knolo receipt verify'],
+      ['pre',JSON.stringify(ref.verify,null,2)],['h3','knolo receipt cite'],['pre',JSON.stringify(ref.cite,null,2)]]){
+      const node=document.createElement(tag);
+      node.textContent=body;
+      content.append(node);
+    }
+    item.append(content);
+    $('proof').append(item);
+  }
+}
+$('examples').onchange=e=>example(e.target.value);
+$('prev').onclick=()=>go(pos-1);
+$('next').onclick=()=>go(pos+1);
+$('rotate').onclick=()=>choose((current+1)%layouts.length);
+$('first').onclick=()=>choose(0);
+$('only').onclick=()=>{limited=true;coverage();};
+$('all').onclick=()=>{limited=false;coverage();};
+$('depth').onchange=e=>load({...route,depth:Number(e.target.value)});
+$('reset').onclick=()=>example(base);
+$('save').onclick=()=>{
+  const file=new Blob([JSON.stringify(route,null,2)+'\n'],{type:'application/json'});
+  const a=document.createElement('a');
+  a.download='manifest.json';
+  a.href=URL.createObjectURL(file);
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+};
+receipts();
+example('crossing');
+
+})();
+</script>
+</body></html>

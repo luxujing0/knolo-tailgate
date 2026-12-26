@@ -1,0 +1,27 @@
+{
+  "access": {
+    "source": "rules/01-access/SKILL.md",
+    "objectId": "sha256-5751dce38d60c5b13eaf0804d22df6a04a0c525075d48a2aff6dbc64c5cb258a",
+    "query": "rear access"
+  },
+  "crossing": {
+    "source": "rules/02-crossing/SKILL.md",
+    "objectId": "sha256-bbd2243e3b8ee918c6d8d04f33a493c5ba231c3ac8eeda1f56ec338a494af02a",
+    "query": "strict crossing"
+  },
+  "depth": {
+    "source": "rules/03-depth/SKILL.md",
+    "objectId": "sha256-daccd5eb4ce99c8f5acc64d86e62ef1345a2c0690e13a96de28cc103e4962e9c",
+    "query": "lane depth overloaded"
+  },
+  "replay": {
+    "source": "rules/04-replay/SKILL.md",
+    "objectId": "sha256-76d215f4c687a7197009b663768bd80bf1aba14ee2b17fa183b31e0b463b0f21",
+    "query": "plan replay"
+  },
+  "summary": {
+    "source": "rules/05-summary/SKILL.md",
+    "objectId": "sha256-f46dee619365070049403bebd075caba3d3e9e364916409264d3459b47908760",
+    "query": "volume screen"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "routes": 62016,
+  "counts": {
+    "feasible": 44495,
+    "capacity": 16360,
+    "odd-cycle": 399,
+    "lane-depth": 762
+  },
+  "volumePass": 45656,
+  "volumeFalseApprovals": 1161,
+  "volumeAndTwoColorsFalseApprovals": 762
+}

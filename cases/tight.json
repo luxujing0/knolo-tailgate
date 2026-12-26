@@ -1,0 +1,38 @@
+{
+  "stops": [
+    "Alder",
+    "Birch",
+    "Canal",
+    "Dune",
+    "Elm",
+    "Forge"
+  ],
+  "depth": 2,
+  "jobs": [
+    {
+      "id": "SHEET",
+      "from": 0,
+      "to": 5
+    },
+    {
+      "id": "TUBE",
+      "from": 0,
+      "to": 4
+    },
+    {
+      "id": "CARD",
+      "from": 1,
+      "to": 4
+    },
+    {
+      "id": "BOOK",
+      "from": 2,
+      "to": 3
+    },
+    {
+      "id": "BOX",
+      "from": 3,
+      "to": 4
+    }
+  ]
+}

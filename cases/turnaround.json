@@ -1,0 +1,32 @@
+{
+  "stops": [
+    "Alder",
+    "Birch",
+    "Canal",
+    "Dune",
+    "Elm"
+  ],
+  "depth": 1,
+  "jobs": [
+    {
+      "id": "EAST",
+      "from": 0,
+      "to": 2
+    },
+    {
+      "id": "WEST",
+      "from": 1,
+      "to": 2
+    },
+    {
+      "id": "NORTH",
+      "from": 2,
+      "to": 3
+    },
+    {
+      "id": "SOUTH",
+      "from": 2,
+      "to": 4
+    }
+  ]
+}

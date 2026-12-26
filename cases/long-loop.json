@@ -1,0 +1,42 @@
+{
+  "stops": [
+    "Alder",
+    "Birch",
+    "Canal",
+    "Dune",
+    "Elm",
+    "Forge",
+    "Grove",
+    "Haven",
+    "Isle",
+    "Juniper"
+  ],
+  "depth": 3,
+  "jobs": [
+    {
+      "id": "A",
+      "from": 0,
+      "to": 3
+    },
+    {
+      "id": "B",
+      "from": 1,
+      "to": 8
+    },
+    {
+      "id": "C",
+      "from": 2,
+      "to": 5
+    },
+    {
+      "id": "D",
+      "from": 4,
+      "to": 7
+    },
+    {
+      "id": "E",
+      "from": 6,
+      "to": 9
+    }
+  ]
+}

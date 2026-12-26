@@ -1,0 +1,63 @@
+{
+  "screen": {
+    "verdict": "withheld",
+    "peak": 3,
+    "capacity": 6,
+    "missing": [
+      "access",
+      "crossing",
+      "depth",
+      "replay"
+    ]
+  },
+  "decision": {
+    "verdict": "withheld",
+    "peak": 3,
+    "capacity": 6,
+    "missing": [
+      "access",
+      "crossing",
+      "depth",
+      "replay"
+    ]
+  },
+  "manifest": {
+    "stops": [
+      "Alder",
+      "Birch",
+      "Canal",
+      "Dune",
+      "Elm",
+      "Forge"
+    ],
+    "depth": 3,
+    "jobs": [
+      {
+        "id": "INK",
+        "from": 0,
+        "to": 3
+      },
+      {
+        "id": "FILM",
+        "from": 1,
+        "to": 4
+      },
+      {
+        "id": "PLATE",
+        "from": 2,
+        "to": 5
+      }
+    ]
+  },
+  "pin": {
+    "byteSha256": "2e90a71b067089905ac0b66769061ee508a1eaef77f98bfed3f2c5b5bc2f63d0",
+    "stateRoot": "sha256-6f6c8c67033ebd5d62d4759c90b58f28ffd22d730da92da8f8cc8298765de928"
+  },
+  "sources": {
+    "summary": {
+      "receiptId": "qr_baa36cf3419f48139ab16cc3",
+      "bundleSha256": "sha256-0520f22dcb1be83d85c70c99b2a4fe0e0b41760357ae7a416dd67203b498996c",
+      "objectId": "sha256-f46dee619365070049403bebd075caba3d3e9e364916409264d3459b47908760"
+    }
+  }
+}
