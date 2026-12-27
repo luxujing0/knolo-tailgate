@@ -104,7 +104,22 @@ small,.muted{display:block;color:var(--muted);font-size:13px;line-height:1.45}
 .row span:last-child{text-align:center}
 .row b{display:flex;align-items:center;gap:7px;font:700 15px var(--mono);min-width:0;overflow-wrap:anywhere}
 .row b i{display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid #0002}
-.seg{display:flex;gap:4px;margin-top:20px;padding:4px;background:#e3e7de;border-radius:10px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:18px;padding:4px;background:#e3e7de;border-radius:10px}
+.seg button{padding:4px;line-height:1.2}
+#packetstatus:empty{display:none}
+#recover{scroll-margin-top:24px}
+.receiver{margin-top:22px;padding:23px 26px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.65fr);gap:7%;background:#173b32;color:#fff;border-radius:14px}
+.receiver .counts{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-self:center}
+.counts>div{font-size:14px;line-height:1.25;color:#c7ded4;max-width:120px}
+.counts b{display:block;color:var(--gold);font:700 36px/1.2 Arial;letter-spacing:-1.5px;margin-bottom:6px}
+.nextstep h3{font:700 21px/1.23 Arial;margin:0 0 6px;letter-spacing:-.5px}
+.nextstep p{font-size:14px;line-height:1.43;color:#d7e8e1}
+.receiver .actions{margin:14px 0 0}
+.receiver button{min-height:40px;padding:0 15px;font-size:14px}
+.receiver .primary{color:var(--ink)}
+.secondary{border:1px solid #92b2a8}
+.secondary:hover{background:#285648}
+.savings{margin-bottom:40px}
 .seg button{flex:1}
 .seg [aria-pressed=true]{color:#fff;background:#22483e}
 #coverage{margin-top:12px;background:#fff;border-left:4px solid #748f83;padding:14px 16px;font-size:15px}
@@ -161,6 +176,8 @@ footer.wrap{margin:46px auto 0;padding:22px 0 36px;color:var(--muted);font-size:
  .edition{font-size:11px}.twocol{gap:5%}.intro{margin-top:32px}
 }
 @media (max-width:900px){
+ .receiver{grid-template-columns:1fr;gap:18px;padding:20px}
+ .receiver .counts{display:flex;gap:32px}.counts b{font-size:30px}
  .bench,.twocol{grid-template-columns:1fr;gap:20px}.wrap{width:min(92vw,720px)}
  .edition{display:none}.brand{margin-right:auto}.intro{align-items:flex-start;flex-direction:column;margin:28px 0 16px}
  .example{display:flex;align-items:center;gap:12px;width:100%;justify-content:space-between}
@@ -169,6 +186,9 @@ footer.wrap{margin:46px auto 0;padding:22px 0 36px;color:var(--muted);font-size:
  .facts label{max-width:290px}.sectionhead .muted{display:none}
 }
 @media (max-width:560px){
+ .receiver{padding:16px}.receiver button{font-size:13px;padding:4px 10px}
+ .nextstep h3{font-size:19px}
+ .savings{margin-bottom:28px}
  .seg button{font-size:13px;padding:3px}.roster{font-size:10px;margin-inline:6px}
  #proof summary{min-height:50px}
  .tallies strong{font-size:24px}.steppers{flex-shrink:0}
@@ -210,7 +230,7 @@ footer.wrap{margin:46px auto 0;padding:22px 0 36px;color:var(--muted);font-size:
     </svg>Tailgate
   </a>
   <span class="eyebrow edition">KNOLO / FIELD TEST 01</span>
-  <nav><a href="#manifest">Manifest</a><a href="#receipts">Verify receipts</a><button id="save" class="plain">Export<span class="wide"> case</span> ↓</button></nav>
+  <nav><a href="#manifest">Manifest</a><a href="#receipts">Check evidence</a><button id="save" class="plain">Export<span class="wide"> case</span> ↓</button></nav>
 </div></header>
 <main class="wrap" id="top">
   <section class="intro">
@@ -271,21 +291,45 @@ footer.wrap{margin:46px auto 0;padding:22px 0 36px;color:var(--muted);font-size:
     </div>
   </section>
   <section class="block" id="receipts">
-    <div class="sectionhead" id="audit"><div><div class="eyebrow">02 / Knolo evidence</div><h2>Can five valid receipts fall short?</h2></div>
+    <div class="sectionhead" id="audit"><div id="recover"><div class="eyebrow">02 / Knolo evidence</div><h2>How much can the next agent reuse?</h2></div>
     <span class="muted">Local replay · @knolo/core 6.2.4</span></div>
     <div class="twocol">
       <div class="facts">
-        <p>Each receipt must replay against the image and answer the assigned question. Try swapping the crossing and depth receipts. Neither file changes.</p>
-        <div class="seg" role="group" aria-label="Evidence available"><button id="only" aria-pressed="true">Volume only</button><button id="all" aria-pressed="false">All five</button><button id="swap" aria-pressed="false">Swap two</button></div>
+        <p>Each receipt must replay against the image and answer the right question. Mix up all five and see which rules you can recover without a new search.</p>
+        <div class="seg" role="group" aria-label="Evidence available"><button id="only" aria-pressed="true">Volume only</button><button id="all" aria-pressed="false">All five</button><button id="swap" aria-pressed="false">Swap two</button><button id="shuffle" aria-pressed="false">Mix all five</button><button id="duplicate" aria-pressed="false">Duplicate one</button><button id="openpacket" aria-pressed="false">Open packet</button></div>
+        <input id="packetfile" type="file" accept=".json,application/json" hidden>
+        <small id="packetstatus" role="status"></small>
         <div class="tallies" aria-live="polite"><div><strong id="verified"></strong> Verified</div><div><strong id="matched"></strong> Matched</div></div>
         <div id="coverage" role="status"></div>
         <small id="routecontext"></small>
       </div>
       <div><div class="roster eyebrow"><span>Question</span><span>Received answer</span></div><div id="proof"></div>
-        <small>Expand a row to see the query, object, live check and saved CLI output. The volume rule alone can veto overloads.</small></div>
+        <small>Expand a row to see why it counts. The four rules below the volume screen are required for a full decision. Volume alone can rule out an overload.</small></div>
     </div>
+    <div class="receiver" aria-label="Recovery plan" role="region">
+      <div class="counts" aria-live="polite">
+        <div><b id="reusable">–</b>Reusable rules</div>
+        <div><b id="searches">–</b>New searches needed</div>
+      </div>
+      <div class="nextstep">
+        <h3 id="repairtitle"></h3>
+        <p id="repairwhy"></p>
+        <div class="actions">
+          <button id="repair" class="primary">Reassign &amp; verify</button>
+          <button id="undo" class="secondary" hidden>Restore original</button>
+          <button id="savepacket" class="secondary">Save packet ↓</button>
+        </div>
+      </div>
+    </div>
+    <details class="compare" id="refill">
+      <summary>Recover missing evidence with local MCP</summary>
+      <p id="refillinstructions">Save the packet as <b>packet.json</b> in the project folder. For an edited route, export <b>manifest.json</b> too. After installing the locked tools, run this command.</p>
+      <code id="refillcmd"></code>
+      <p>The command places each verified receipt under the right rule. It searches only for missing required rules and checks each new result. Open <b>repaired.json</b> in this page to inspect it. Use <b>after.json</b> to compare the two decisions below.</p>
+      <small>Packets hold evidence, not routes. Only open Tailgate packets for this image, up to 128 KiB. All input stays on this device. The command writes a new folder under .work/ and preserves the original.</small>
+    </details>
     <details class="compare"><summary>Compare this decision with the command line</summary>
-      <p>In the project folder, install the locked tools as described in the README. For an edited route, export <b>manifest.json</b> into that folder first. Use a UTF-8 terminal.</p>
+      <p>Install the locked tools as described in the README. For custom files, save the current <b>packet.json</b> and <b>manifest.json</b> beside the project README. Use a UTF-8 terminal.</p>
       <code id="replaycmd"></code>
       <input id="reportfile" type="file" accept=".json,application/json" hidden>
       <div class="actions"><button id="compare" class="outline">Compare CLI result</button><button id="report" class="outline">Save browser result</button></div>
@@ -294,7 +338,16 @@ footer.wrap{margin:46px auto 0;padding:22px 0 36px;color:var(--muted);font-size:
     </details>
   </section>
   <section class="block" id="benchmark">
-    <div class="sectionhead"><div><div class="eyebrow">03 / A controlled comparison</div><h2>How often would a shortcut fail?</h2></div></div>
+    <div class="sectionhead"><div><div class="eyebrow">03 / Controlled comparisons</div><h2>When is a new search necessary?</h2></div></div>
+    <div class="twocol savings">
+      <div class="facts"><p>All 120 ways to rearrange five distinct receipts need zero searches. A duplicate can leave a real gap. We let each of five slots hold any of five receipts and checked all 3,125 packets against an independent search for the fewest replacements.</p>
+      <p class="quiet">Each packet counts once. We count searches for four required rules, excluding the optional volume screen, verification and other tool calls. Real traffic and costs will vary.</p></div>
+      <div class="chart"><div class="eyebrow">Required rule searches across 3,125 packets</div>
+        <div><span>Start over every time</span><b>12,500</b></div><div class="bar"><i style="width:100%"></i></div>
+        <div><span>Verify and reuse</span><b>4,096</b></div><div class="bar"><i style="width:32.768%"></i></div>
+        <p>8,404 searches avoided in this test. Every gap still requires a verified result before a full decision.</p></div>
+    </div>
+    <div class="sectionhead"><h2>How often would a loading shortcut fail?</h2></div>
     <div class="twocol">
       <div class="facts"><p>We tried every combination of up to five crates on six stops, including repeated trips, at four lane depths. An independent simulator tried the actual moves.</p>
         <p class="quiet">These counts describe 62,016 synthetic test cases. They do not estimate failure rates in real fleets.</p></div>
@@ -8517,34 +8570,131 @@ function assignments(mode) {
   return orders;
 }
 
-// Replay the actual bundle bytes. The sender's label is never a coverage claim.
+const transferRoles = ['summary', ...required];
+const transferVersion = 'tailgate-transfer-v1';
+const failures = {
+  format:'Expected a JSON receipt of at most 16 KiB.',
+  replay:'Knolo Core could not replay this receipt against the pinned image.',
+  rule:'The receipt replayed, but the recipient could not confirm the required query, access or complete excerpt.',
+};
+
+// Include no bytes or parser details from the untrusted file in a public report.
+function failure(kind) {
+  return Object.assign(new Error(failures[kind]),{failure:kind});
+}
+
+function decodeInput(bytes) {
+  let text;
+  try { text = new TextDecoder('utf-8',{fatal:true}).decode(bytes); }
+  catch { throw Error('Invalid UTF-8. Choose a UTF-8 JSON file.'); }
+  return JSON.parse(text);
+}
+
+// Keep the original bytes: a CLI citation identifies a file, not a re-serialized object.
+function makeTransfer(release, orders) {
+  const slots = {};
+  for (const [slot,role] of Object.entries(orders)) {
+    if (!transferRoles.includes(slot) || !transferRoles.includes(role)) throw Error('Unknown rule.');
+    slots[slot] = release.proof[role].raw;
+  }
+  return {version:transferVersion,slots};
+}
+
+function verifyRule({pin,proof}, image, core, raw) {
+  if (typeof raw!=='string' || raw.length>16384) throw failure('format');
+  const bytes = new TextEncoder().encode(raw);
+  if (bytes.length>16384) throw failure('format');
+  let bundle, check;
+  try { bundle = JSON.parse(raw); } catch { throw failure('format'); }
+  try { check = core.verify(bundle,image); } catch { throw failure('replay'); }
+  if(check?.ok!==true) throw failure('replay');
+  const {receipt} = bundle;
+  if (check.type!=='openclaw-knolo-query-v1' ||
+      check.version!=='knolo-receipt-bundle-v1' || check.decision!=='allow' ||
+      check.principal!=='box:reader' || check.integrity!=='record-and-replay' ||
+      check.redactedCaller!==true || check.receiptId!==receipt.receiptId ||
+      check.byteSha256!==pin.byteSha256 || check.stateRoot!==pin.stateRoot) {
+    throw Error('The bundle, access decision or release pin differs.');
+  }
+  // A fresh search has a new ID and timestamp. Bind by the receiver's query, plan,
+  // hit and complete returned span, never by ID, filename or a sender-supplied map.
+  const received = transferRoles.find(key=>proof[key].query===receipt.query);
+  if (!received) throw Error('Unknown query.');
+  const ref = proof[received];
+  matchRule(received,ref,receipt);
+  const expected = JSON.parse(ref.raw).receipt;
+  if (receipt.imageId!==expected.imageId || receipt.match!==expected.match ||
+      receipt.queryResult.planRoot!==expected.queryResult.planRoot ||
+      !sameData(expected.returned,receipt.returned)) throw Error('Unexpected plan or excerpt.');
+  const source = {receiptId:check.receiptId,bundleSha256:'sha256-'+core.hash(bytes),objectId:ref.objectId};
+  return {received,valid:true,check,source};
+}
+
+// For the bundled presets, also enforce the exact citation hashes frozen at release.
 function inspectReceipts(release, image, core, orders) {
-  const {pin,proof} = release;
   return Object.entries(orders).map(([role,received]) => {
-    const row = {role,received,valid:false,matched:false};
     try {
-      const {raw,cite} = proof[received];
-      const bundle = JSON.parse(raw);
-      const check = core.verify(bundle,image);
-      const bundleSha256 = 'sha256-' + core.hash(new TextEncoder().encode(raw));
-      if (check.ok!==true || check.type!=='openclaw-knolo-query-v1' ||
-          check.version!=='knolo-receipt-bundle-v1' || check.decision!=='allow' ||
-          check.principal!=='box:reader' || check.integrity!=='record-and-replay' ||
-          check.redactedCaller!==true || check.receiptId!==bundle.receipt.receiptId ||
-          check.byteSha256!==pin.byteSha256 || check.stateRoot!==pin.stateRoot ||
-          bundleSha256!==cite.bundleSha256) {
-        throw new Error('The bundle, access decision or release pin differs.');
+      const ref = release.proof[received];
+      const item = verifyRule(release,image,core,ref.raw);
+      if (item.received!==received || item.source.bundleSha256!==ref.cite.bundleSha256) {
+        throw Error('Release citation differs.');
       }
-      row.valid = true;
-      row.check = check;
-      matchRule(role,proof[role],bundle.receipt);
-      row.source = {receiptId:check.receiptId,bundleSha256,objectId:proof[role].objectId};
-      row.matched = true;
+      return {role,...item,matched:role===received};
     } catch (err) {
-      row.problem = err.message;
+      return {role,received,valid:false,matched:false,problem:err.message};
     }
-    return row;
   });
+}
+
+// The packet supplies no policy, pin, executable commands or filesystem locations.
+// Keep the before-state intact: a misplaced receipt earns no credit in its current slot.
+function inspectTransfer(release, image, core, packet) {
+  const {version,slots} = packet ?? {};
+  if (version!==transferVersion || Object.keys(packet).length!==2 ||
+      !Object.hasOwn(packet,'version') || !Object.hasOwn(packet,'slots') ||
+      !slots || typeof slots!=='object' || Array.isArray(slots) ||
+      Object.keys(slots).some(k=>!transferRoles.includes(k))) throw Error('Invalid transfer format.');
+  const invalid = [];
+  const rows = transferRoles.map(role=>{
+    const empty = {role,received:null,valid:false,matched:false};
+    if (!Object.hasOwn(slots,role)) return {...empty,empty:true,problem:'Empty slot.'};
+    try {
+      const item = verifyRule(release,image,core,slots[role]);
+      return {role,...item,matched:role===item.received};
+    } catch (err) {
+      invalid.push(role);
+      const kind=err?.failure==='format'||err?.failure==='replay'?err.failure:'rule';
+      return {...empty,failure:kind,problem:failures[kind]};
+    }
+  });
+
+  // One accepted receipt covers exactly one role. Keep a correctly placed copy
+  // first, then the earliest slot in receiver order. Every uncovered rule needs
+  // its own search; the optional volume screen never adds a required search.
+  const moves = [], duplicates = [], missing = [];
+  let optionalMissing = false;
+  for (const target of transferRoles) {
+    const copies = rows.filter(row=>row.received===target);
+    const keep = copies.find(row=>row.matched) ?? copies[0];
+    if (!keep) {
+      if (target==='summary') optionalMissing = true;
+      else missing.push(target);
+      continue;
+    }
+    if (!keep.matched) moves.push({from:keep.role,to:target});
+    for (const copy of copies) if (copy!==keep) duplicates.push(copy.role);
+  }
+  return {rows,moves,missing,optionalMissing,duplicates,invalid};
+}
+
+// Explicit action only. Build from receiver-verified bytes without mutating the
+// input or filling gaps from the local archive. The caller must inspect again.
+function repairTransfer(release, image, core, packet) {
+  const {rows,moves} = inspectTransfer(release,image,core,packet);
+  const slots = {};
+  for (const {role,matched} of rows) if (matched) slots[role] = packet.slots[role];
+  for (const {from,to} of moves) slots[to] = packet.slots[from];
+  return {version:transferVersion,slots};
 }
 
 function handoff(manifest, pin, rows) {
@@ -8752,8 +8902,14 @@ const names = Object.keys(captions);
 for (const [i,key] of names.entries()) $('examples').add(option(key,pad(i+1)+'  /  '+captions[key]));
 let base, route, result, layouts, current, pos, selected, alternatives, imported;
 const image = Uint8Array.from(atob(archive.image),x=>x.charCodeAt(0));
-let mode = location.hash==='#audit'?'swap':'volume';
-let report;
+let mode = location.hash==='#recover'?'shuffle':location.hash==='#audit'?'swap':'volume';
+let report, packet, prior;
+const modes = {only:'volume',all:'all',swap:'swap',shuffle:'shuffle',duplicate:'duplicate',openpacket:'import'};
+function preset(value){
+  if(value==='shuffle') return {summary:'access',access:'crossing',crossing:'depth',depth:'replay',replay:'summary'};
+  if(value==='duplicate') return {...assignments('all'),depth:'crossing'};
+  return assignments(value);
+}
 let changed = 0;
 function originalRoute(){
   return base==='custom' ? imported : archive.examples[base];
@@ -8961,10 +9117,13 @@ function textNode(tag,content) {
 function coverage(){
   changed++;
   $('comparison').textContent='';
-  const checked=inspectReceipts(archive,image,core,assignments(mode));
+  const stock=mode!=='import' && mode!=='fixed';
+  if(stock) packet=makeTransfer(archive,preset(mode));
+  const plan=inspectTransfer(archive,image,core,packet);
+  const checked=stock?inspectReceipts(archive,image,core,preset(mode)):plan.rows;
   report=handoff(route,archive.pin,checked);
   const a=report.decision;
-  for(const [key,name] of [['only','volume'],['all','all'],['swap','swap']]){
+  for(const [key,name] of Object.entries(modes)){
     $(key).setAttribute('aria-pressed',String(mode===name));
   }
   $('verified').textContent=checked.filter(x=>x.valid).length+' / '+checked.length;
@@ -8974,15 +9133,15 @@ function coverage(){
     heading='Clearance withheld';
     explanation=mode==='volume' && 'peak' in a ?
       'Peak '+a.peak+' fits in '+a.capacity+' slots. Volume alone says nothing about blocked doors.' :
-      'Missing evidence for '+a.missing.map(r=>tags[r].toLowerCase()).join(' and ')+'. '+
-      (mode==='swap'?'Select All five to put each answer back with its question.':'Check the marked rows.');
+      'Missing evidence for '+new Intl.ListFormat('en').format(a.missing.map(r=>tags[r].toLowerCase()))+'. '+
+      (plan.moves.length?'Reassign the verified answers below.':'See the recovery plan below.');
   } else if(a.verdict==='blocked'){
     heading='Route blocked';
     explanation=a.reason==='capacity'?'Volume alone rules this out at '+route.stops[a.stop]+'.':
       'The rule set supports a full check. No layout works. See the failing stop in each layout above.';
   } else {
     heading='Feasible under these rules';
-    explanation='The solver found a complete replay. Switch to Swap two to see the decision change while the route stays fixed.';
+    explanation='The solver found a complete replay for this route. The receipt checks cover all four required rules.';
   }
   $('coverage').dataset.verdict=a.verdict;
   $('coverage').replaceChildren(textNode('b',heading),document.createTextNode(explanation));
@@ -8990,8 +9149,35 @@ function coverage(){
     layouts.filter(x=>x.ok).length+' / '+layouts.length+' valid layouts in the simulator';
   const manifest=selected?'cases/'+selected+'.json':'manifest.json';
   const flag=mode==='volume'?' --volume-only':mode==='swap'?' --swap':'';
-  $('replaycmd').textContent='node scripts/replay.mjs '+manifest+flag+' > cli-result.json';
+  const input=mode==='duplicate'||mode==='shuffle'?'--demo '+mode:'packet.json';
+  const cli=['volume','all','swap'].includes(mode)?'node scripts/replay.mjs '+manifest+flag:
+    'node scripts/handoff.mjs '+input+' --manifest '+manifest+' --report';
+  $('replaycmd').textContent=cli+' > cli-result.json';
+  $('refillcmd').textContent='node scripts/handoff.mjs packet.json --manifest '+manifest+' --repair';
+  recovery(plan);
   receipts(checked);
+}
+function recovery(plan){
+  const need=plan.missing.length, moves=plan.moves.length;
+  $('reusable').textContent=(required.length-need)+' / '+required.length;
+  $('searches').textContent=String(need);
+  $('repair').hidden=!moves&&!plan.duplicates.length&&!plan.invalid.length;
+  $('repair').textContent=moves?'Reassign & verify':'Remove extras & verify';
+  $('undo').hidden=!prior;
+  const info=[];
+  if(plan.invalid.length) info.push('Failed checks in '+plan.invalid.map(key=>tags[key]).join(', ')+'.');
+  for(const slot of plan.duplicates){
+    const copy=plan.rows.find(r=>r.role===slot);
+    info.push(tags[slot]+' received another copy of '+tags[copy.received]+'.');
+  }
+  if(moves) info.push(moves+' answer'+(moves===1?' is':'s are')+' in the wrong slot. Reuse the original bytes and check them again.');
+  if(need) info.push('Use local MCP below to fetch '+new Intl.ListFormat('en').format(plan.missing.map(key=>tags[key]))+'.');
+  if(plan.optionalMissing) info.push('The optional volume screen is absent.');
+  if(prior) info.unshift('Checked again on this device without running a search.');
+  if(!info.length) info.push('Each answer matches its question. Choose Duplicate one to remove a required rule while keeping five valid receipts.');
+  $('repairtitle').textContent=need?(need===1?'One rule needs a new search.':need+' rules need a new search.'):
+    moves?'Every required rule is already here.':prior?'Recovered without a new search.':'All required rules accounted for.';
+  $('repairwhy').textContent=info.join(' ');
 }
 function receipts(checked){
   const open = new Set([...$('proof').querySelectorAll('details[open]')].map(el=>el.id));
@@ -9002,28 +9188,36 @@ function receipts(checked){
     const item=document.createElement('details');
     item.id='rule-'+role;
     item.open=open.has(item.id);
-    item.className=!row?'idle':row.matched?'paired':'wrong';
+    const empty=!row||row.empty;
+    item.className=empty?'idle':row.matched?'paired':'wrong';
     const summary=textNode('summary',label);
-    const status=!row?'Unused':!row.valid?'Failed check':row.matched?'✓ Matched':'↔ '+tags[row.received];
+    const status=empty?(row?'Empty':'Unused'):!row.valid?(row.failure==='rule'?'Rule mismatch':'Failed check'):
+      row.matched?'✓ Matched':'↔ '+tags[row.received];
     summary.append(textNode('span',status));
     item.append(summary);
     const content=document.createElement('article');
-    if (row && !row.matched) {
+    if (row && !empty && !row.matched) {
       const reason=row.valid?'Valid receipt, wrong slot. Expected “'+ref.query+'”. Received “'+
-        archive.proof[row.received].query+'”. This role is left out.':'This receipt failed verification and is left out.';
+        archive.proof[row.received].query+'”. This role is left out.':row.problem;
       content.append(textNode('p',reason));
     }
     content.append(textNode('code','Expected query · '+ref.query),textNode('p',ref.text),
       textNode('h3','Expected object'),textNode('code',ref.objectId));
-    if(row) {
+    if(row?.valid) {
       const received=archive.proof[row.received];
       content.append(textNode('h3','Received object'),textNode('code',received.objectId),
         textNode('h3','Browser check · '+tags[row.received]),
-        textNode('pre',row.valid?JSON.stringify(row.check,null,2):'Verification failed. '+row.problem));
+        textNode('pre',JSON.stringify(row.check,null,2)),
+        textNode('h3','Received bundle digest'),textNode('code',row.source.bundleSha256));
+    } else if(row && empty) {
+      content.append(textNode('p',row.problem));
     }
-    const source=row?archive.proof[row.received]:ref;
+    const source=row?.valid?archive.proof[row.received]:ref;
+    if(row?.valid && row.source.bundleSha256!==source.cite.bundleSha256){
+      content.append(textNode('p','This is a different verified bundle. The release examples below refer only to the original file.'));
+    }
     for(const action of ['verify','cite']){
-      content.append(textNode('h3','Saved CLI · '+tags[row?row.received:role]+' · '+action),
+      content.append(textNode('h3','Release CLI · '+tags[row?.valid?row.received:role]+' · '+action),
         textNode('pre',JSON.stringify(source[action],null,2)));
     }
     item.append(content);
@@ -9049,7 +9243,7 @@ function selectFile(button,input,status,limit,apply) {
     $(status).textContent='';
     try {
       if(file.size>limit) throw Error('File exceeds '+limit/1024+' KiB.');
-      const data=JSON.parse(await file.text());
+      const data=decodeInput(await file.arrayBuffer());
       if(ticket!==request || currentRoute!==changed) return;
       $(status).textContent=apply(data);
     } catch(error) {
@@ -9076,14 +9270,43 @@ $('prev').onclick=()=>go(pos-1);
 $('next').onclick=()=>go(pos+1);
 $('rotate').onclick=()=>choose((current+1)%layouts.length);
 $('first').onclick=()=>choose(0);
-$('only').onclick=()=>{mode='volume';coverage();};
-$('all').onclick=()=>{mode='all';coverage();};
-$('swap').onclick=()=>{mode='swap';coverage();};
+function showPacket(next,data){
+  prior=null;
+  mode=next;
+  packet=data;
+  $('packetstatus').textContent='';
+  coverage();
+}
+for(const [key,name] of Object.entries(modes)){
+  if(name!=='import') $(key).onclick=()=>showPacket(name);
+}
+selectFile('openpacket','packetfile','packetstatus',131072,data=>{
+  try{ inspectTransfer(archive,image,core,data); }
+  catch { throw Error('Unrecognized packet. Previous evidence retained.'); }
+  showPacket('import',data);
+  return 'Packet loaded for the current route. Nothing was uploaded.';
+});
+$('repair').onclick=()=>{
+  const next=repairTransfer(archive,image,core,packet);
+  prior={mode,packet,status:$('packetstatus').textContent};
+  mode='fixed';
+  packet=next;
+  $('packetstatus').textContent='';
+  coverage();
+  $('undo').focus({preventScroll:true});
+};
+$('undo').onclick=()=>{
+  const original=prior;
+  showPacket(original.mode,original.packet);
+  $('packetstatus').textContent=original.status;
+  $('repair').focus({preventScroll:true});
+};
+$('savepacket').onclick=()=>download('packet.json',packet);
 $('depth').onchange=e=>load({...route,depth:Number(e.target.value)});
 $('reset').onclick=()=>example(base);
 $('save').onclick=()=>download('manifest.json',route);
 $('report').onclick=()=>download('browser-result.json',report);
-example(location.hash==='#audit'?'same-drop':'crossing');
+example(['#audit','#recover'].includes(location.hash)?'same-drop':'crossing');
 
 })();
 </script>

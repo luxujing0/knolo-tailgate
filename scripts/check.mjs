@@ -14,11 +14,12 @@ function run(args, silent=false) {
   return result.stdout;
 }
 const tests = readdirSync(join(root,'test')).filter(f=>f.endsWith('.test.mjs')).map(f=>'test/'+f);
-run(['--test',...tests]);
+run(['--test','--test-concurrency=1',...tests]);
 run(['scripts/render.mjs','--check',...process.argv.slice(2)]);
 if (process.argv[2] === '--local') {
   console.log('Pure Node checks complete. MCP and CLI replay skipped.');
 } else {
+  run(['--test','test/handoff-cli.mjs']);
   for (const [key,args] of [
     ['volume',['--volume-only']],['crossing',[]],['same-drop',['cases/same-drop.json']],
     ['swapped',['cases/same-drop.json','--swap']],

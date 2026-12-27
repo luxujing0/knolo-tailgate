@@ -1,12 +1,14 @@
 # Tailgate
 
-**[Try the five-receipt test](https://luxujing0.github.io/knolo-tailgate/#audit)** · [Loading puzzle](https://luxujing0.github.io/knolo-tailgate/) · [Download the single offline page](https://github.com/luxujing0/knolo-tailgate/raw/main/index.html)
+**[Recover the scrambled handoff](https://luxujing0.github.io/knolo-tailgate/#recover)** · [Loading puzzle](https://luxujing0.github.io/knolo-tailgate/) · [Download the single offline page](https://github.com/luxujing0/knolo-tailgate/raw/main/index.html)
 
-Five verified Knolo receipts arrive with a loading plan. Two answers are in each other's slots. The browser replays all five locally, accepts three for their assigned roles and withholds clearance. Expand **Crossing trips** to see which object came back. Select **All five** to restore the pairing. The same trip now clears.
+Five genuine Knolo receipts arrive in the wrong slots. An agent could throw them away and search again. **How many searches does it actually need?**
 
-Three crates fit in six slots. At Elm, FILM is due, but PLATE is in the way. Changing lanes just moves the blockage to another stop. Can a verified volume report justify dispatch?
+1. Open [the scrambled handoff](https://luxujing0.github.io/knolo-tailgate/#recover). All five receipts verify against the embedded image. Zero match their assigned questions. The trip stays on hold.
+2. Choose **Reassign & verify**. The receiver uses the query and the entire returned excerpt to put each answer back. The same trip now clears, with zero new searches. **Restore original** brings back the exact packet.
+3. Choose **Duplicate one**. The crossing rule arrived twice, so lane depth is missing. Rearranging the evidence cannot fill that gap. Use **Save packet** and [one local MCP search](#recover-a-packet) to finish the job.
 
-The **loading puzzle** starts with PLATE due at Forge. Choose **Test this change** to deliver PLATE at Elm instead. With the same three crates and the same five receipts, one of four layouts now works. Step through the stops or edit the manifest. These are fictional exercises.
+The [original loading puzzle](https://luxujing0.github.io/knolo-tailgate/) tests a different failure. FILM is due at Elm, but PLATE blocks the door. Changing lanes just moves the blockage to another stop. Choose **Test this change** to deliver PLATE one stop earlier. One of four layouts now works. Step through the stops or edit the manifest. These are fictional exercises.
 
 ![A two-lane van at Elm with PLATE blocking FILM at the rear door](preview.png)
 
@@ -20,6 +22,41 @@ node scripts/check.mjs
 ~~~
 
 The check runs the tests, recompiles the offline page, mounts the released image in a clean workspace, verifies and cites the redacted receipts, reads the referenced objects over MCP, compares all four reports, then rebuilds the image. Fresh query IDs and timestamps vary. The image and source map must match. Scratch files stay under `.work/`. With Node alone, `node scripts/check.mjs --local` runs the solver tests and the embedded verifier against the released files. It skips recompilation of the Knolo runtime, MCP, CLI and image rebuild.
+
+### Recover a packet
+
+~~~sh
+node scripts/handoff.mjs --demo shuffle --repair
+node scripts/handoff.mjs --demo duplicate --export example.json
+node scripts/handoff.mjs example.json --repair
+~~~
+
+The first command recovers all five roles from the original bytes. The second writes a duplicate packet to a new file and inspects it without searching. The last command queries only **lane depth** via local MCP. It exports a redacted receipt, runs CLI verify and cite, and checks the referenced text with MCP get. Examine `searches` and `artifacts` in the JSON output. Each repair writes a new directory with the two reports, an audit and `repaired.json`. The input remains unchanged.
+
+**Round trip.** Open the [same route](https://luxujing0.github.io/knolo-tailgate/#recover), choose **Open packet** and load `repaired.json`. Expand **Compare this decision with the command line** and compare `after.json`. A fresh search produces a fresh receipt ID, so compare files from the same run. Packets carry evidence only. For a different route, pass `--manifest manifest.json` and open that same manifest in the page.
+
+<details>
+<summary>Packet format and receiver contract</summary>
+
+The packet has two fields. Set `version` to `tailgate-transfer-v1`. Set `slots` to an object keyed by any subset of `summary`, `access`, `crossing`, `depth` and `replay`. Each value is the **original UTF-8 JSON string** of a redacted receipt from this image. Keep the original whitespace for the citation digest. Limits are 128 KiB per file and 16 KiB per receipt.
+
+The [receiver](src/handoff.mjs) trusts the local image, policy, expected queries and object map. A packet cannot supply new rules. Knolo verifies each receipt, then the application checks the principal, decision, pinned image, plan, query, object and complete returned span. One test shortens a valid excerpt by one byte. Core still verifies its integrity, but the receiver refuses to credit the incomplete rule. A receipt ID or timestamp by itself cannot establish who sent it.
+
+First call `inspectTransfer` to get credited rows, moves, duplicates, invalid slots and missing rules. Keep the original. On approval, `repairTransfer` makes a new packet from verified bytes. It prefers correctly placed copies. The page stops there. Only the [CLI with --repair](scripts/handoff.mjs) looks up missing rules. Both receivers verify the result again. Volume is optional for a full decision but can veto an overload on its own.
+
+</details>
+
+### How much work can be reused?
+
+The [exhaustive test](test/handoff-transfer.test.mjs) assigns any of five released receipts to each of five slots. An independent search for the smallest set of replacements agrees on all 3,125 packets. All 120 permutations of five distinct receipts need zero new searches.
+
+| Missing required rules | 0 | 1 | 2 | 3 | 4 |
+|---|---:|---:|---:|---:|---:|
+| Packets | 360 | 1,560 | 1,080 | 124 | 1 |
+
+That totals **4,096 searches** against 12,500 for fetching all four required rules every time. The enumeration caches the five Core checks. A [separate integration test](test/handoff-cli.mjs) counts actual local search records in zero-, one- and two-search cases. The comparison counts required searches only. It excludes verification, other MCP calls and the optional screen. It makes no claim about production frequency, time or cost.
+
+### Explore the loading rules
 
 | Try a narrower question | Saved output | Reason |
 | --- | --- | --- |
@@ -66,6 +103,6 @@ The [solver](src/route.mjs) separates strictly interleaved trips. Within a lane 
 
 Original rules, fixtures, application code and illustration under [Apache-2.0](LICENSE). OpenAI Codex produced the implementation, examples, writing and tests, with separate AI review. The user directed the project. Only five project-authored rule files enter the image. No personal memory, transcripts, credentials or customer data.
 
-The offline page embeds the exact image and bundles. [The build](scripts/browser.mjs) uses the locked TypeScript compiler to package the published [Knolo Core 6.2.4](NOTICE) receipt verifier. It runs locally on every evidence selection. Saved CLI outputs are labeled separately. The [receiver](src/handoff.mjs) also requires an allowed, replayable query for the expected principal, both image pins, a matching citation digest and one returned object that matches the assigned rule. A release cannot independently vouch for itself. Check its provenance before trusting its code or rule map.
+The offline page embeds the exact image and bundles. [The build](scripts/browser.mjs) uses the locked TypeScript compiler to package the published [Knolo Core 6.2.4](NOTICE) receipt verifier. It runs locally on every evidence selection. For the built-in examples the release citation must match. For imported receipts the receiver computes a fresh digest and labels saved examples separately. Check the provenance of the release before trusting its code or rule map.
 
 Built for [Knolo challenge #294, lane 3](https://github.com/HiveForensics-AI/knolo-core/issues/294) using [pack sharing](https://github.com/HiveForensics-AI/knolo-core/blob/main/docs/guides/pack-share-mount.md), [portable receipts](https://github.com/HiveForensics-AI/knolo-core/blob/main/docs/guides/receipt-bundle.md) and [verified answers](https://github.com/HiveForensics-AI/knolo-core/blob/main/docs/guides/verified-answer.md).

@@ -13,8 +13,14 @@ const names = Object.keys(captions);
 for (const [i,key] of names.entries()) $('examples').add(option(key,pad(i+1)+'  /  '+captions[key]));
 let base, route, result, layouts, current, pos, selected, alternatives, imported;
 const image = Uint8Array.from(atob(archive.image),x=>x.charCodeAt(0));
-let mode = location.hash==='#audit'?'swap':'volume';
-let report;
+let mode = location.hash==='#recover'?'shuffle':location.hash==='#audit'?'swap':'volume';
+let report, packet, prior;
+const modes = {only:'volume',all:'all',swap:'swap',shuffle:'shuffle',duplicate:'duplicate',openpacket:'import'};
+function preset(value){
+  if(value==='shuffle') return {summary:'access',access:'crossing',crossing:'depth',depth:'replay',replay:'summary'};
+  if(value==='duplicate') return {...assignments('all'),depth:'crossing'};
+  return assignments(value);
+}
 let changed = 0;
 function originalRoute(){
   return base==='custom' ? imported : archive.examples[base];
@@ -222,10 +228,13 @@ function textNode(tag,content) {
 function coverage(){
   changed++;
   $('comparison').textContent='';
-  const checked=inspectReceipts(archive,image,core,assignments(mode));
+  const stock=mode!=='import' && mode!=='fixed';
+  if(stock) packet=makeTransfer(archive,preset(mode));
+  const plan=inspectTransfer(archive,image,core,packet);
+  const checked=stock?inspectReceipts(archive,image,core,preset(mode)):plan.rows;
   report=handoff(route,archive.pin,checked);
   const a=report.decision;
-  for(const [key,name] of [['only','volume'],['all','all'],['swap','swap']]){
+  for(const [key,name] of Object.entries(modes)){
     $(key).setAttribute('aria-pressed',String(mode===name));
   }
   $('verified').textContent=checked.filter(x=>x.valid).length+' / '+checked.length;
@@ -235,15 +244,15 @@ function coverage(){
     heading='Clearance withheld';
     explanation=mode==='volume' && 'peak' in a ?
       'Peak '+a.peak+' fits in '+a.capacity+' slots. Volume alone says nothing about blocked doors.' :
-      'Missing evidence for '+a.missing.map(r=>tags[r].toLowerCase()).join(' and ')+'. '+
-      (mode==='swap'?'Select All five to put each answer back with its question.':'Check the marked rows.');
+      'Missing evidence for '+new Intl.ListFormat('en').format(a.missing.map(r=>tags[r].toLowerCase()))+'. '+
+      (plan.moves.length?'Reassign the verified answers below.':'See the recovery plan below.');
   } else if(a.verdict==='blocked'){
     heading='Route blocked';
     explanation=a.reason==='capacity'?'Volume alone rules this out at '+route.stops[a.stop]+'.':
       'The rule set supports a full check. No layout works. See the failing stop in each layout above.';
   } else {
     heading='Feasible under these rules';
-    explanation='The solver found a complete replay. Switch to Swap two to see the decision change while the route stays fixed.';
+    explanation='The solver found a complete replay for this route. The receipt checks cover all four required rules.';
   }
   $('coverage').dataset.verdict=a.verdict;
   $('coverage').replaceChildren(textNode('b',heading),document.createTextNode(explanation));
@@ -251,8 +260,35 @@ function coverage(){
     layouts.filter(x=>x.ok).length+' / '+layouts.length+' valid layouts in the simulator';
   const manifest=selected?'cases/'+selected+'.json':'manifest.json';
   const flag=mode==='volume'?' --volume-only':mode==='swap'?' --swap':'';
-  $('replaycmd').textContent='node scripts/replay.mjs '+manifest+flag+' > cli-result.json';
+  const input=mode==='duplicate'||mode==='shuffle'?'--demo '+mode:'packet.json';
+  const cli=['volume','all','swap'].includes(mode)?'node scripts/replay.mjs '+manifest+flag:
+    'node scripts/handoff.mjs '+input+' --manifest '+manifest+' --report';
+  $('replaycmd').textContent=cli+' > cli-result.json';
+  $('refillcmd').textContent='node scripts/handoff.mjs packet.json --manifest '+manifest+' --repair';
+  recovery(plan);
   receipts(checked);
+}
+function recovery(plan){
+  const need=plan.missing.length, moves=plan.moves.length;
+  $('reusable').textContent=(required.length-need)+' / '+required.length;
+  $('searches').textContent=String(need);
+  $('repair').hidden=!moves&&!plan.duplicates.length&&!plan.invalid.length;
+  $('repair').textContent=moves?'Reassign & verify':'Remove extras & verify';
+  $('undo').hidden=!prior;
+  const info=[];
+  if(plan.invalid.length) info.push('Failed checks in '+plan.invalid.map(key=>tags[key]).join(', ')+'.');
+  for(const slot of plan.duplicates){
+    const copy=plan.rows.find(r=>r.role===slot);
+    info.push(tags[slot]+' received another copy of '+tags[copy.received]+'.');
+  }
+  if(moves) info.push(moves+' answer'+(moves===1?' is':'s are')+' in the wrong slot. Reuse the original bytes and check them again.');
+  if(need) info.push('Use local MCP below to fetch '+new Intl.ListFormat('en').format(plan.missing.map(key=>tags[key]))+'.');
+  if(plan.optionalMissing) info.push('The optional volume screen is absent.');
+  if(prior) info.unshift('Checked again on this device without running a search.');
+  if(!info.length) info.push('Each answer matches its question. Choose Duplicate one to remove a required rule while keeping five valid receipts.');
+  $('repairtitle').textContent=need?(need===1?'One rule needs a new search.':need+' rules need a new search.'):
+    moves?'Every required rule is already here.':prior?'Recovered without a new search.':'All required rules accounted for.';
+  $('repairwhy').textContent=info.join(' ');
 }
 function receipts(checked){
   const open = new Set([...$('proof').querySelectorAll('details[open]')].map(el=>el.id));
@@ -263,28 +299,36 @@ function receipts(checked){
     const item=document.createElement('details');
     item.id='rule-'+role;
     item.open=open.has(item.id);
-    item.className=!row?'idle':row.matched?'paired':'wrong';
+    const empty=!row||row.empty;
+    item.className=empty?'idle':row.matched?'paired':'wrong';
     const summary=textNode('summary',label);
-    const status=!row?'Unused':!row.valid?'Failed check':row.matched?'✓ Matched':'↔ '+tags[row.received];
+    const status=empty?(row?'Empty':'Unused'):!row.valid?(row.failure==='rule'?'Rule mismatch':'Failed check'):
+      row.matched?'✓ Matched':'↔ '+tags[row.received];
     summary.append(textNode('span',status));
     item.append(summary);
     const content=document.createElement('article');
-    if (row && !row.matched) {
+    if (row && !empty && !row.matched) {
       const reason=row.valid?'Valid receipt, wrong slot. Expected “'+ref.query+'”. Received “'+
-        archive.proof[row.received].query+'”. This role is left out.':'This receipt failed verification and is left out.';
+        archive.proof[row.received].query+'”. This role is left out.':row.problem;
       content.append(textNode('p',reason));
     }
     content.append(textNode('code','Expected query · '+ref.query),textNode('p',ref.text),
       textNode('h3','Expected object'),textNode('code',ref.objectId));
-    if(row) {
+    if(row?.valid) {
       const received=archive.proof[row.received];
       content.append(textNode('h3','Received object'),textNode('code',received.objectId),
         textNode('h3','Browser check · '+tags[row.received]),
-        textNode('pre',row.valid?JSON.stringify(row.check,null,2):'Verification failed. '+row.problem));
+        textNode('pre',JSON.stringify(row.check,null,2)),
+        textNode('h3','Received bundle digest'),textNode('code',row.source.bundleSha256));
+    } else if(row && empty) {
+      content.append(textNode('p',row.problem));
     }
-    const source=row?archive.proof[row.received]:ref;
+    const source=row?.valid?archive.proof[row.received]:ref;
+    if(row?.valid && row.source.bundleSha256!==source.cite.bundleSha256){
+      content.append(textNode('p','This is a different verified bundle. The release examples below refer only to the original file.'));
+    }
     for(const action of ['verify','cite']){
-      content.append(textNode('h3','Saved CLI · '+tags[row?row.received:role]+' · '+action),
+      content.append(textNode('h3','Release CLI · '+tags[row?.valid?row.received:role]+' · '+action),
         textNode('pre',JSON.stringify(source[action],null,2)));
     }
     item.append(content);
@@ -310,7 +354,7 @@ function selectFile(button,input,status,limit,apply) {
     $(status).textContent='';
     try {
       if(file.size>limit) throw Error('File exceeds '+limit/1024+' KiB.');
-      const data=JSON.parse(await file.text());
+      const data=decodeInput(await file.arrayBuffer());
       if(ticket!==request || currentRoute!==changed) return;
       $(status).textContent=apply(data);
     } catch(error) {
@@ -337,11 +381,40 @@ $('prev').onclick=()=>go(pos-1);
 $('next').onclick=()=>go(pos+1);
 $('rotate').onclick=()=>choose((current+1)%layouts.length);
 $('first').onclick=()=>choose(0);
-$('only').onclick=()=>{mode='volume';coverage();};
-$('all').onclick=()=>{mode='all';coverage();};
-$('swap').onclick=()=>{mode='swap';coverage();};
+function showPacket(next,data){
+  prior=null;
+  mode=next;
+  packet=data;
+  $('packetstatus').textContent='';
+  coverage();
+}
+for(const [key,name] of Object.entries(modes)){
+  if(name!=='import') $(key).onclick=()=>showPacket(name);
+}
+selectFile('openpacket','packetfile','packetstatus',131072,data=>{
+  try{ inspectTransfer(archive,image,core,data); }
+  catch { throw Error('Unrecognized packet. Previous evidence retained.'); }
+  showPacket('import',data);
+  return 'Packet loaded for the current route. Nothing was uploaded.';
+});
+$('repair').onclick=()=>{
+  const next=repairTransfer(archive,image,core,packet);
+  prior={mode,packet,status:$('packetstatus').textContent};
+  mode='fixed';
+  packet=next;
+  $('packetstatus').textContent='';
+  coverage();
+  $('undo').focus({preventScroll:true});
+};
+$('undo').onclick=()=>{
+  const original=prior;
+  showPacket(original.mode,original.packet);
+  $('packetstatus').textContent=original.status;
+  $('repair').focus({preventScroll:true});
+};
+$('savepacket').onclick=()=>download('packet.json',packet);
 $('depth').onchange=e=>load({...route,depth:Number(e.target.value)});
 $('reset').onclick=()=>example(base);
 $('save').onclick=()=>download('manifest.json',route);
 $('report').onclick=()=>download('browser-result.json',report);
-example(location.hash==='#audit'?'same-drop':'crossing');
+example(['#audit','#recover'].includes(location.hash)?'same-drop':'crossing');

@@ -19,7 +19,7 @@
     </svg>Tailgate
   </a>
   <span class="eyebrow edition">KNOLO / FIELD TEST 01</span>
-  <nav><a href="#manifest">Manifest</a><a href="#receipts">Verify receipts</a><button id="save" class="plain">Export<span class="wide"> case</span> ↓</button></nav>
+  <nav><a href="#manifest">Manifest</a><a href="#receipts">Check evidence</a><button id="save" class="plain">Export<span class="wide"> case</span> ↓</button></nav>
 </div></header>
 <main class="wrap" id="top">
   <section class="intro">
@@ -80,21 +80,45 @@
     </div>
   </section>
   <section class="block" id="receipts">
-    <div class="sectionhead" id="audit"><div><div class="eyebrow">02 / Knolo evidence</div><h2>Can five valid receipts fall short?</h2></div>
+    <div class="sectionhead" id="audit"><div id="recover"><div class="eyebrow">02 / Knolo evidence</div><h2>How much can the next agent reuse?</h2></div>
     <span class="muted">Local replay · @knolo/core 6.2.4</span></div>
     <div class="twocol">
       <div class="facts">
-        <p>Each receipt must replay against the image and answer the assigned question. Try swapping the crossing and depth receipts. Neither file changes.</p>
-        <div class="seg" role="group" aria-label="Evidence available"><button id="only" aria-pressed="true">Volume only</button><button id="all" aria-pressed="false">All five</button><button id="swap" aria-pressed="false">Swap two</button></div>
+        <p>Each receipt must replay against the image and answer the right question. Mix up all five and see which rules you can recover without a new search.</p>
+        <div class="seg" role="group" aria-label="Evidence available"><button id="only" aria-pressed="true">Volume only</button><button id="all" aria-pressed="false">All five</button><button id="swap" aria-pressed="false">Swap two</button><button id="shuffle" aria-pressed="false">Mix all five</button><button id="duplicate" aria-pressed="false">Duplicate one</button><button id="openpacket" aria-pressed="false">Open packet</button></div>
+        <input id="packetfile" type="file" accept=".json,application/json" hidden>
+        <small id="packetstatus" role="status"></small>
         <div class="tallies" aria-live="polite"><div><strong id="verified"></strong> Verified</div><div><strong id="matched"></strong> Matched</div></div>
         <div id="coverage" role="status"></div>
         <small id="routecontext"></small>
       </div>
       <div><div class="roster eyebrow"><span>Question</span><span>Received answer</span></div><div id="proof"></div>
-        <small>Expand a row to see the query, object, live check and saved CLI output. The volume rule alone can veto overloads.</small></div>
+        <small>Expand a row to see why it counts. The four rules below the volume screen are required for a full decision. Volume alone can rule out an overload.</small></div>
     </div>
+    <div class="receiver" aria-label="Recovery plan" role="region">
+      <div class="counts" aria-live="polite">
+        <div><b id="reusable">–</b>Reusable rules</div>
+        <div><b id="searches">–</b>New searches needed</div>
+      </div>
+      <div class="nextstep">
+        <h3 id="repairtitle"></h3>
+        <p id="repairwhy"></p>
+        <div class="actions">
+          <button id="repair" class="primary">Reassign &amp; verify</button>
+          <button id="undo" class="secondary" hidden>Restore original</button>
+          <button id="savepacket" class="secondary">Save packet ↓</button>
+        </div>
+      </div>
+    </div>
+    <details class="compare" id="refill">
+      <summary>Recover missing evidence with local MCP</summary>
+      <p id="refillinstructions">Save the packet as <b>packet.json</b> in the project folder. For an edited route, export <b>manifest.json</b> too. After installing the locked tools, run this command.</p>
+      <code id="refillcmd"></code>
+      <p>The command places each verified receipt under the right rule. It searches only for missing required rules and checks each new result. Open <b>repaired.json</b> in this page to inspect it. Use <b>after.json</b> to compare the two decisions below.</p>
+      <small>Packets hold evidence, not routes. Only open Tailgate packets for this image, up to 128 KiB. All input stays on this device. The command writes a new folder under .work/ and preserves the original.</small>
+    </details>
     <details class="compare"><summary>Compare this decision with the command line</summary>
-      <p>In the project folder, install the locked tools as described in the README. For an edited route, export <b>manifest.json</b> into that folder first. Use a UTF-8 terminal.</p>
+      <p>Install the locked tools as described in the README. For custom files, save the current <b>packet.json</b> and <b>manifest.json</b> beside the project README. Use a UTF-8 terminal.</p>
       <code id="replaycmd"></code>
       <input id="reportfile" type="file" accept=".json,application/json" hidden>
       <div class="actions"><button id="compare" class="outline">Compare CLI result</button><button id="report" class="outline">Save browser result</button></div>
@@ -103,7 +127,16 @@
     </details>
   </section>
   <section class="block" id="benchmark">
-    <div class="sectionhead"><div><div class="eyebrow">03 / A controlled comparison</div><h2>How often would a shortcut fail?</h2></div></div>
+    <div class="sectionhead"><div><div class="eyebrow">03 / Controlled comparisons</div><h2>When is a new search necessary?</h2></div></div>
+    <div class="twocol savings">
+      <div class="facts"><p>All 120 ways to rearrange five distinct receipts need zero searches. A duplicate can leave a real gap. We let each of five slots hold any of five receipts and checked all 3,125 packets against an independent search for the fewest replacements.</p>
+      <p class="quiet">Each packet counts once. We count searches for four required rules, excluding the optional volume screen, verification and other tool calls. Real traffic and costs will vary.</p></div>
+      <div class="chart"><div class="eyebrow">Required rule searches across 3,125 packets</div>
+        <div><span>Start over every time</span><b>12,500</b></div><div class="bar"><i style="width:100%"></i></div>
+        <div><span>Verify and reuse</span><b>4,096</b></div><div class="bar"><i style="width:32.768%"></i></div>
+        <p>8,404 searches avoided in this test. Every gap still requires a verified result before a full decision.</p></div>
+    </div>
+    <div class="sectionhead"><h2>How often would a loading shortcut fail?</h2></div>
     <div class="twocol">
       <div class="facts"><p>We tried every combination of up to five crates on six stops, including repeated trips, at four lane depths. An independent simulator tried the actual moves.</p>
         <p class="quiet">These counts describe 62,016 synthetic test cases. They do not estimate failure rates in real fleets.</p></div>
